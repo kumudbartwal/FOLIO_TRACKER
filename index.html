@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2C241E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Folio" />
+  <title>Folio — Daily Reading Tracker</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF7F2',
+            card: '#FFFDF9',
+            ink: '#2C241E',
+            muted: '#6E6259',
+            accent: '#8B4513',
+            accentDark: '#6B340E',
+            sand: '#EDE6DC',
+            sage: '#2E6F40',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #2C241E;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#E5DDD0]">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#2C241E] text-[#FAF7F2] flex items-center justify-center font-editorial text-xl font-bold shadow-sm">
+          F
+        </div>
+        <div>
+          <h1 class="font-editorial text-2xl font-bold leading-none tracking-tight text-[#2C241E]">Folio</h1>
+          <p class="text-[11px] text-[#6E6259] mt-0.5">Daily Reading Log &amp; Progress</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Connection & Sync Status Badge -->
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="syncStatusText">Checking sync...</span>
+        </span>
+
+        <!-- Auth Controls -->
+        <button id="googleSignInBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2C241E] text-white hover:bg-[#43372E] transition shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.35 11.1H12v2.98h5.35c-.23 1.38-1.66 4.05-5.35 4.05-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.68 14.55 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.18-1.12z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <div id="userProfileChip" class="hidden items-center gap-2 bg-white border border-[#E5DDD0] rounded-full pl-2.5 pr-1.5 py-1">
+          <span id="userEmailLabel" class="text-xs text-[#2C241E] font-medium max-w-[140px] truncate"></span>
+          <button id="signOutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#2C241E] hover:bg-[#DFD5C7] font-medium transition">
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Setup Helper Banner (Shown only until firebaseConfig is pasted) -->
+  <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div>
+        <strong>Local Offline Mode Active:</strong> Your entries are saved safely on this device. Paste your <code class="bg-amber-100 px-1 py-0.5 rounded">firebaseConfig</code> inside <code class="bg-amber-100 px-1 py-0.5 rounded">index.html</code> to enable Google Sign-In and multi-device cloud sync.
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- 5 Dashboard Summary Cards -->
+    <section aria-label="Reading Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Pages Today</p>
+        <p id="statToday" class="font-editorial text-3xl font-bold text-[#8B4513] mt-1">0</p>
+        <p id="statTodayDate" class="text-[11px] text-[#6E6259] mt-0.5">Today</p>
+      </div>
+
+      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">This Week</p>
+        <p id="statWeek" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
+        <p class="text-[11px] text-[#6E6259] mt-0.5">Mon – Sun pages</p>
+      </div>
+
+      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">This Month</p>
+        <p id="statMonth" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
+        <p id="statMonthName" class="text-[11px] text-[#6E6259] mt-0.5">Current month</p>
+      </div>
+
+      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Books Tracked</p>
+        <p id="statBooks" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
+        <p class="text-[11px] text-[#6E6259] mt-0.5">Active &amp; finished</p>
+      </div>
+
+      <div class="col-span-2 sm:col-span-1 bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Completed</p>
+        <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#2E6F40] mt-1">0</p>
+        <p class="text-[11px] text-[#6E6259] mt-0.5">Books finished</p>
+      </div>
+    </section>
+
+    <!-- Reading Entry Form -->
+    <section class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#2C241E]">Log Reading Session</h2>
+          <p class="text-xs text-[#6E6259]">Record today's pages and your overall progress in the book.</p>
+        </div>
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#EDE6DC] text-[#2C241E] hover:bg-[#DFD5C7]">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form id="readingForm" class="space-y-4" novalidate>
+        <input type="hidden" id="editEntryId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Date -->
+          <div>
+            <label for="entryDate" class="block text-xs font-semibold text-[#2C241E] mb-1">Date</label>
+            <input id="entryDate" type="date" required
+              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+          </div>
+
+          <!-- Book Title -->
+          <div class="sm:col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label for="bookTitle" class="block text-xs font-semibold text-[#2C241E]">Book Title</label>
+              <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#6B340E]"></span>
+            </div>
+            <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
+              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+            <datalist id="bookSuggestions"></datalist>
+          </div>
+        </div>
+
+        <!-- Auto-sync Toggle Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] border border-[#E5DDD0] rounded-xl px-3.5 py-2.5">
+          <div class="flex items-center gap-2.5">
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="autoSyncToggle" class="sr-only peer" checked />
+              <div class="w-9 h-5 bg-[#D5CBBF] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#8B4513]"></div>
+            </label>
+            <span class="text-xs font-semibold text-[#2C241E]">Auto-sync page fields</span>
+            <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E6F40]/15 text-[#2E6F40]">Linked</span>
+          </div>
+          <p id="syncModeHelp" class="text-[11px] text-[#6E6259]">
+            Typing either field automatically calculates the other.
+          </p>
+        </div>
+
+        <!-- Pages Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="pagesToday" class="block text-xs font-semibold text-[#2C241E] mb-1">Pages Read Today</label>
+            <input id="pagesToday" type="number" min="0" step="1" placeholder="e.g., 25" required
+              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+          </div>
+
+          <div>
+            <label for="pagesUpToNow" class="block text-xs font-semibold text-[#2C241E] mb-1">Pages Read Up To Now</label>
+            <input id="pagesUpToNow" type="number" min="0" step="1" placeholder="e.g., 145" required
+              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+          </div>
+
+          <div>
+            <label for="totalPages" class="block text-xs font-semibold text-[#2C241E] mb-1">Total Pages in Book</label>
+            <input id="totalPages" type="number" min="1" step="1" placeholder="e.g., 350" required
+              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+          </div>
+        </div>
+
+        <!-- Error & Live Preview Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="space-y-1">
+            <p id="formError" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5"></p>
+            <p id="livePreview" class="text-xs text-[#6E6259]">Enter pages above to preview session progress.</p>
+          </div>
+
+          <button id="submitBtn" type="submit"
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#8B4513] hover:bg-[#6B340E] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            Save Reading Entry
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Book Progress Overview -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-[#2C241E]">Book Progress</h2>
+          <p class="text-xs text-[#6E6259]">Quickly update your current page or log a new session for any book.</p>
+        </div>
+      </div>
+
+      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="booksEmptyState" class="bg-[#FFFDF9] border border-dashed border-[#D8CEC0] rounded-2xl p-8 text-center">
+        <p class="font-editorial text-lg font-semibold text-[#2C241E]">No books tracked yet</p>
+        <p class="text-xs text-[#6E6259] mt-1">Log your first reading session above to see per-book progress bars here.</p>
+      </div>
+    </section>
+
+    <!-- Reading Log History -->
+    <section class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-[#2C241E]">Reading Log History</h2>
+          <p id="historyCountLabel" class="text-xs text-[#6E6259]">0 entries logged</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="search" placeholder="Search book..."
+            class="rounded-xl border border-[#D8CEC0] bg-white px-3 py-1.5 text-xs text-[#2C241E] focus:outline-none focus:border-[#8B4513]" />
+
+          <select id="sortSelect"
+            class="rounded-xl border border-[#D8CEC0] bg-white px-3 py-1.5 text-xs text-[#2C241E] focus:outline-none focus:border-[#8B4513]">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="today-desc">Most Pages Today</option>
+            <option value="progress-desc">Highest Progress %</option>
+          </select>
+
+          <button id="exportCsvBtn" type="button"
+            class="px-3 py-1.5 rounded-xl border border-[#D8CEC0] bg-[#FAF7F2] hover:bg-[#EDE6DC] text-xs font-semibold text-[#2C241E] transition">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Table -->
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#E5DDD0] text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">
+              <th class="py-2.5 px-3">Date</th>
+              <th class="py-2.5 px-3">Book</th>
+              <th class="py-2.5 px-3 text-right">Today</th>
+              <th class="py-2.5 px-3 text-right">Up To Now</th>
+              <th class="py-2.5 px-3 text-right">Total</th>
+              <th class="py-2.5 px-3 text-right">Progress</th>
+              <th class="py-2.5 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-[#EFE8DD] text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Mobile Cards -->
+      <div id="historyMobileList" class="md:hidden space-y-2.5"></div>
+
+      <div id="historyEmptyState" class="py-8 text-center">
+        <p class="text-sm font-medium text-[#6E6259]">No matching reading entries found.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Undo Delete Toast -->
+  <div id="undoToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2C241E] text-[#FAF7F2] px-4 py-3 rounded-xl shadow-lg flex items-center gap-4 text-xs">
+    <span id="undoToastText">Entry deleted.</span>
+    <button id="undoDeleteBtn" type="button" class="font-bold text-amber-300 hover:text-amber-200 underline">Undo</button>
+  </div>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+
+  <!-- App Logic + Firebase Cloud Sync (v13.4.0) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    // =========================================================================
+    // STEP 1: PASTE YOUR OWN FIREBASE CONFIG BELOW (FROM FIREBASE CONSOLE)
+    // =========================================================================
+    const firebaseConfig = {
+  apiKey: "AIzaSyBXJUTJMIvcsaIBQ2lRxEGeEBzS_LPZkIQ",
+  authDomain: "folio-tracker-2a52c.firebaseapp.com",
+  projectId: "folio-tracker-2a52c",
+  storageBucket: "folio-tracker-2a52c.firebasestorage.app",
+  messagingSenderId: "936519577797",
+  appId: "1:936519577797:web:0edce43e8ee852700080ac",
+  measurementId: "G-L6PKVK2TS5"
+  };
+    // =========================================================================
+
+    const LOCAL_STORAGE_KEY = 'folio_reading_entries_v2';
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.includes('PASTE_YOUR') &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.includes('PASTE_YOUR')
+    );
+
+    // State
+    let entries = [];
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let lastDeletedEntry = null;
+    let undoTimer = null;
+    let auth = null;
+    let db = null;
+
+    // DOM Elements
+    const syncStatusBadge = document.getElementById('syncStatusBadge');
+    const syncDot = document.getElementById('syncDot');
+    const syncStatusText = document.getElementById('syncStatusText');
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    const userProfileChip = document.getElementById('userProfileChip');
+    const userEmailLabel = document.getElementById('userEmailLabel');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const setupBanner = document.getElementById('setupBanner');
+
+    const statToday = document.getElementById('statToday');
+    const statTodayDate = document.getElementById('statTodayDate');
+    const statWeek = document.getElementById('statWeek');
+    const statMonth = document.getElementById('statMonth');
+    const statMonthName = document.getElementById('statMonthName');
+    const statBooks = document.getElementById('statBooks');
+    const statCompleted = document.getElementById('statCompleted');
+
+    const readingForm = document.getElementById('readingForm');
+    const formHeading = document.getElementById('formHeading');
+    const editEntryId = document.getElementById('editEntryId');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const entryDate = document.getElementById('entryDate');
+    const bookTitle = document.getElementById('bookTitle');
+    const bookSuggestions = document.getElementById('bookSuggestions');
+    const previousProgressHint = document.getElementById('previousProgressHint');
+    const autoSyncToggle = document.getElementById('autoSyncToggle');
+    const syncModeBadge = document.getElementById('syncModeBadge');
+    const syncModeHelp = document.getElementById('syncModeHelp');
+    const pagesToday = document.getElementById('pagesToday');
+    const pagesUpToNow = document.getElementById('pagesUpToNow');
+    const totalPages = document.getElementById('totalPages');
+    const formError = document.getElementById('formError');
+    const livePreview = document.getElementById('livePreview');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const booksGrid = document.getElementById('booksGrid');
+    const booksEmptyState = document.getElementById('booksEmptyState');
+    const historyCountLabel = document.getElementById('historyCountLabel');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const historyTableBody = document.getElementById('historyTableBody');
+    const historyMobileList = document.getElementById('historyMobileList');
+    const historyEmptyState = document.getElementById('historyEmptyState');
+    const undoToast = document.getElementById('undoToast');
+    const undoToastText = document.getElementById('undoToastText');
+    const undoDeleteBtn = document.getElementById('undoDeleteBtn');
+
+    // Date Helpers (Local Timezone Safe)
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDate(isoStr) {
+      const [y, m, d] = (isoStr || '').split('-').map(Number);
+      if (!y || !m || !d) return null;
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDisplayDate(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      if (!dt) return isoStr;
+      return dt.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getStartOfWeek(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diffToMonday);
+      return d;
+    }
+
+    // Status Indicator
+    function updateConnectionBadge() {
+      const online = navigator.onLine;
+      if (!isFirebaseConfigured) {
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200';
+        syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        syncStatusText.textContent = online ? 'Local Mode (Setup Pending)' : 'Offline • Saved Locally';
+        return;
+      }
+
+      if (!online) {
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200';
+        syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        syncStatusText.textContent = 'Offline • Saved Locally';
+      } else if (currentUser) {
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-900 border border-emerald-200';
+        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+        syncStatusText.textContent = 'Cloud Synced';
+      } else {
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-stone-200 text-stone-800 border border-stone-300';
+        syncDot.className = 'w-2 h-2 rounded-full bg-stone-500';
+        syncStatusText.textContent = 'Sign in to Sync';
+      }
+    }
+
+    window.addEventListener('online', updateConnectionBadge);
+    window.addEventListener('offline', updateConnectionBadge);
+
+    // Local Storage Persistence
+    function loadLocalEntries() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalEntries(list) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    // Book Aggregation Helper
+    function getBookSummaries(excludeEntryId = '') {
+      const map = new Map();
+      const sorted = [...entries]
+        .filter(e => e.id !== excludeEntryId)
+        .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+
+      const todayStr = getTodayISO();
+
+      for (const item of sorted) {
+        const key = (item.bookTitle || '').trim().toLowerCase();
+        if (!key) continue;
+        const existing = map.get(key) || {
+          key,
+          title: item.bookTitle.trim(),
+          upToNow: 0,
+          totalPages: item.totalPages || 0,
+          todayPages: 0,
+          lastDate: item.date || ''
+        };
+        existing.title = item.bookTitle.trim();
+        existing.upToNow = Math.max(existing.upToNow, Number(item.pagesUpToNow) || 0);
+        if (Number(item.totalPages) > 0) {
+          existing.totalPages = Number(item.totalPages);
+        }
+        if (item.date === todayStr) {
+          existing.todayPages += Number(item.pagesToday) || 0;
+        }
+        existing.lastDate = item.date || existing.lastDate;
+        map.set(key, existing);
+      }
+      return map;
+    }
+
+    function getBookPreviousState(titleStr) {
+      const key = (titleStr || '').trim().toLowerCase();
+      if (!key) return null;
+      const summaries = getBookSummaries(editEntryId.value);
+      return summaries.get(key) || null;
+    }
+
+    // Form Auto-Sync & Preview Logic
+    function updateAutoSyncUI() {
+      const linked = autoSyncToggle.checked;
+      if (linked) {
+        syncModeBadge.textContent = 'Linked';
+        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E6F40]/15 text-[#2E6F40]';
+        syncModeHelp.textContent = 'Typing either field automatically calculates the other.';
+      } else {
+        syncModeBadge.textContent = 'Independent';
+        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        syncModeHelp.textContent = 'Both fields can be edited independently without overwriting each other.';
+      }
+    }
+
+    function updateLivePreview() {
+      const t = parseInt(pagesToday.value, 10);
+      const u = parseInt(pagesUpToNow.value, 10);
+      const tot = parseInt(totalPages.value, 10);
+
+      if (!isNaN(u) && !isNaN(tot) && tot > 0) {
+        const pct = Math.min(100, Math.round((u / tot) * 100));
+        const todayPart = !isNaN(t) ? `+${t} pages today • ` : '';
+        livePreview.textContent = `Preview: ${todayPart}${u} / ${tot} pages total (${pct}%)`;
+      } else {
+        livePreview.textContent = 'Enter pages above to preview session progress.';
+      }
+    }
+
+    function handleBookTitleChange() {
+      const prev = getBookPreviousState(bookTitle.value);
+      if (prev) {
+        previousProgressHint.textContent = `Previously at page ${prev.upToNow} of ${prev.totalPages}`;
+        previousProgressHint.classList.remove('hidden');
+        if (!totalPages.value || !editEntryId.value) {
+          totalPages.value = prev.totalPages;
+        }
+        if (autoSyncToggle.checked && pagesToday.value !== '') {
+          const todayVal = Math.max(0, parseInt(pagesToday.value, 10) || 0);
+          pagesUpToNow.value = prev.upToNow + todayVal;
+        }
+      } else {
+        previousProgressHint.classList.add('hidden');
+      }
+      updateLivePreview();
+    }
+
+    pagesToday.addEventListener('input', () => {
+      if (autoSyncToggle.checked) {
+        const prev = getBookPreviousState(bookTitle.value);
+        const basePage = prev ? prev.upToNow : 0;
+        if (pagesToday.value !== '') {
+          const todayVal = Math.max(0, parseInt(pagesToday.value, 10) || 0);
+          pagesUpToNow.value = basePage + todayVal;
+        }
+      }
+      updateLivePreview();
+    });
+
+    pagesUpToNow.addEventListener('input', () => {
+      if (autoSyncToggle.checked) {
+        const prev = getBookPreviousState(bookTitle.value);
+        const basePage = prev ? prev.upToNow : 0;
+        if (pagesUpToNow.value !== '') {
+          const upToVal = Math.max(0, parseInt(pagesUpToNow.value, 10) || 0);
+          pagesToday.value = Math.max(0, upToVal - basePage);
+        }
+      }
+      updateLivePreview();
+    });
+
+    totalPages.addEventListener('input', updateLivePreview);
+    bookTitle.addEventListener('input', handleBookTitleChange);
+    bookTitle.addEventListener('change', handleBookTitleChange);
+    autoSyncToggle.addEventListener('change', updateAutoSyncUI);
+
+    // CRUD Operations (Works Online + Offline + Local Mode)
+    async function saveEntryToStore(entryObj, existingId = '') {
+      if (isFirebaseConfigured && currentUser && db) {
+        const colRef = collection(db, 'users', currentUser.uid, 'reading_logs');
+        if (existingId) {
+          const docRef = doc(db, 'users', currentUser.uid, 'reading_logs', existingId);
+          await updateDoc(docRef, {
+            ...entryObj,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await addDoc(colRef, {
+            ...entryObj,
+            createdAt: Date.now(),
+            serverCreatedAt: serverTimestamp()
+          });
+        }
+      } else {
+        if (existingId) {
+          entries = entries.map(item => item.id === existingId ? { ...item, ...entryObj } : item);
+        } else {
+          entries.unshift({
+            id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            ...entryObj,
+            createdAt: Date.now()
+          });
+        }
+        saveLocalEntries(entries);
+        renderAll();
+      }
+    }
+
+    async function deleteEntryFromStore(id) {
+      const target = entries.find(e => e.id === id);
+      if (!target) return;
+      lastDeletedEntry = { ...target };
+
+      if (isFirebaseConfigured && currentUser && db && !id.startsWith('local_')) {
+        await deleteDoc(doc(db, 'users', currentUser.uid, 'reading_logs', id));
+      } else {
+        entries = entries.filter(e => e.id !== id);
+        saveLocalEntries(entries);
+        renderAll();
+      }
+
+      showUndoToast(`Deleted "${target.bookTitle}" (${formatDisplayDate(target.date)})`);
+    }
+
+    function showUndoToast(msg) {
+      undoToastText.textContent = msg;
+      undoToast.classList.remove('hidden');
+      if (undoTimer) clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        undoToast.classList.add('hidden');
+        lastDeletedEntry = null;
+      }, 6000);
+    }
+
+    undoDeleteBtn.addEventListener('click', async () => {
+      if (!lastDeletedEntry) return;
+      const toRestore = { ...lastDeletedEntry };
+      delete toRestore.id;
+      lastDeletedEntry = null;
+      undoToast.classList.add('hidden');
+      await saveEntryToStore(toRestore);
+    });
+
+    // Form Submit & Edit Reset
+    function resetFormToCreate() {
+      editEntryId.value = '';
+      formHeading.textContent = 'Log Reading Session';
+      submitBtn.textContent = 'Save Reading Entry';
+      cancelEditBtn.classList.add('hidden');
+      formError.classList.add('hidden');
+      entryDate.value = getTodayISO();
+      bookTitle.value = '';
+      pagesToday.value = '';
+      pagesUpToNow.value = '';
+      totalPages.value = '';
+      previousProgressHint.classList.add('hidden');
+      updateLivePreview();
+    }
+
+    cancelEditBtn.addEventListener('click', resetFormToCreate);
+
+    readingForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formError.classList.add('hidden');
+
+      const dateVal = entryDate.value.trim();
+      const titleVal = bookTitle.value.trim();
+      const todayVal = parseInt(pagesToday.value, 10);
+      const upToVal = parseInt(pagesUpToNow.value, 10);
+      const totalVal = parseInt(totalPages.value, 10);
+
+      if (!dateVal) return showFormError('Please select a date.');
+      if (!titleVal) return showFormError('Please enter the book title.');
+      if (isNaN(todayVal) || todayVal < 0) return showFormError('Pages read today must be 0 or greater.');
+      if (isNaN(upToVal) || upToVal < 0) return showFormError('Pages read up to now must be 0 or greater.');
+      if (isNaN(totalVal) || totalVal < 1) return showFormError('Total pages in the book must be at least 1.');
+      if (upToVal > totalVal) return showFormError(`Pages read up to now (${upToVal}) cannot exceed total pages (${totalVal}).`);
+
+      const existingId = editEntryId.value;
+      await saveEntryToStore({
+        date: dateVal,
+        bookTitle: titleVal,
+        pagesToday: todayVal,
+        pagesUpToNow: upToVal,
+        totalPages: totalVal
+      }, existingId);
+
+      resetFormToCreate();
+    });
+
+    function showFormError(msg) {
+      formError.textContent = msg;
+      formError.classList.remove('hidden');
+    }
+
+    // Render Dashboard Stats
+    function renderStats() {
+      const now = new Date();
+      const todayStr = getTodayISO();
+      const weekStart = getStartOfWeek(now);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+      weekEnd.setHours(23, 59, 59, 999);
+
+      const currentYear = now.getFullYear();
+      const currentMonth = now.getMonth();
+
+      let todaySum = 0;
+      let weekSum = 0;
+      let monthSum = 0;
+
+      for (const item of entries) {
+        const pToday = Number(item.pagesToday) || 0;
+        if (item.date === todayStr) {
+          todaySum += pToday;
+        }
+        const dt = parseLocalDate(item.date);
+        if (dt) {
+          if (dt >= weekStart && dt <= weekEnd) {
+            weekSum += pToday;
+          }
+          if (dt.getFullYear() === currentYear && dt.getMonth() === currentMonth) {
+            monthSum += pToday;
+          }
+        }
+      }
+
+      const bookMap = getBookSummaries();
+      let completedCount = 0;
+      for (const b of bookMap.values()) {
+        if (b.totalPages > 0 && b.upToNow >= b.totalPages) {
+          completedCount++;
+        }
+      }
+
+      statToday.textContent = todaySum.toLocaleString();
+      statTodayDate.textContent = now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      statWeek.textContent = weekSum.toLocaleString();
+      statMonth.textContent = monthSum.toLocaleString();
+      statMonthName.textContent = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      statBooks.textContent = bookMap.size.toLocaleString();
+      statCompleted.textContent = completedCount.toLocaleString();
+    }
+
+    // Render Book Progress Cards
+    function renderBooks() {
+      const bookMap = getBookSummaries();
+      const books = Array.from(bookMap.values()).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || ''));
+
+      bookSuggestions.innerHTML = books
+        .map(b => `<option value="${escapeHtml(b.title)}"></option>`)
+        .join('');
+
+      if (books.length === 0) {
+        booksGrid.innerHTML = '';
+        booksEmptyState.classList.remove('hidden');
+        return;
+      }
+
+      booksEmptyState.classList.add('hidden');
+      booksGrid.innerHTML = books.map(b => {
+        const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.upToNow / b.totalPages) * 100)) : 0;
+        const remaining = Math.max(0, b.totalPages - b.upToNow);
+        const isDone = b.totalPages > 0 && b.upToNow >= b.totalPages;
+
+        return `
+          <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-editorial text-lg font-bold text-[#2C241E] leading-snug">${escapeHtml(b.title)}</h3>
+                ${isDone
+                  ? '<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">Completed</span>'
+                  : `<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EDE6DC] text-[#6B340E]">${pct}%</span>`
+                }
+              </div>
+
+              <div class="mt-2.5">
+                <div class="flex justify-between text-xs text-[#6E6259] mb-1">
+                  <span>Page <strong class="text-[#2C241E]">${b.upToNow}</strong> of ${b.totalPages}</span>
+                  <span>${isDone ? 'Finished!' : `${remaining} pages left`}</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#EDE6DC] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#2E6F40]' : 'bg-[#8B4513]'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFE8DD]">
+              <span class="text-[11px] text-[#6E6259]">
+                ${b.todayPages > 0 ? `<strong class="text-[#8B4513]">+${b.todayPages}</strong> pages today` : `Last read ${formatDisplayDate(b.lastDate)}`}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#EDE6DC] hover:bg-[#DFD5C7] text-[#2C241E] transition">
+                  Update Page
+                </button>
+                <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}"
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#8B4513] hover:bg-[#6B340E] text-white transition">
+                  + Log
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Quick Page Updater -->
+            <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#D8CEC0]">
+              <div class="flex items-center gap-2">
+                <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
+                  class="quick-page-input w-24 rounded-lg border border-[#D8CEC0] bg-white px-2.5 py-1 text-xs text-[#2C241E]" />
+                <span class="text-[11px] text-[#6E6259]">/ ${b.totalPages}</span>
+                <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
+                  class="ml-auto px-3 py-1 rounded-lg bg-[#2E6F40] text-white text-xs font-semibold hover:opacity-90">
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    booksGrid.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const title = btn.dataset.title;
+      const total = parseInt(btn.dataset.total, 10) || 1;
+      const current = parseInt(btn.dataset.current, 10) || 0;
+
+      if (action === 'prefill-log') {
+        resetFormToCreate();
+        bookTitle.value = title;
+        totalPages.value = total;
+        handleBookTitleChange();
+        pagesToday.focus();
+        readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (action === 'quick-update') {
+        const card = btn.closest('.rounded-2xl');
+        const panel = card.querySelector('.quick-update-panel');
+        panel.classList.toggle('hidden');
+        if (!panel.classList.contains('hidden')) {
+          panel.querySelector('.quick-page-input').focus();
+        }
+      } else if (action === 'save-quick-update') {
+        const card = btn.closest('.rounded-2xl');
+        const input = card.querySelector('.quick-page-input');
+        const newPage = parseInt(input.value, 10);
+        if (isNaN(newPage) || newPage < 0 || newPage > total) {
+          alert(`Please enter a page number between 0 and ${total}.`);
+          return;
+        }
+        const diff = Math.max(0, newPage - current);
+        await saveEntryToStore({
+          date: getTodayISO(),
+          bookTitle: title,
+          pagesToday: diff,
+          pagesUpToNow: newPage,
+          totalPages: total
+        });
+      }
+    });
+
+    // Render Reading History
+    function renderHistory() {
+      const q = searchInput.value.trim().toLowerCase();
+      const sortMode = sortSelect.value;
+
+      let filtered = entries.filter(item =>
+        !q || (item.bookTitle || '').toLowerCase().includes(q)
+      );
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'date-asc') {
+          return (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0);
+        }
+        if (sortMode === 'today-desc') {
+          return (b.pagesToday || 0) - (a.pagesToday || 0) || (b.date || '').localeCompare(a.date || '');
+        }
+        if (sortMode === 'progress-desc') {
+          const pctA = a.totalPages ? a.pagesUpToNow / a.totalPages : 0;
+          const pctB = b.totalPages ? b.pagesUpToNow / b.totalPages : 0;
+          return pctB - pctA;
+        }
+        return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+      });
+
+      historyCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'} logged`;
+
+      if (filtered.length === 0) {
+        historyTableBody.innerHTML = '';
+        historyMobileList.innerHTML = '';
+        historyEmptyState.classList.remove('hidden');
+        return;
+      }
+
+      historyEmptyState.classList.add('hidden');
+
+      historyTableBody.innerHTML = filtered.map(item => {
+        const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        return `
+          <tr class="hover:bg-[#FAF7F2]/80 transition">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-[#6E6259]">${formatDisplayDate(item.date)}</td>
+            <td class="py-3 px-3 font-medium text-[#2C241E]">${escapeHtml(item.bookTitle)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-[#8B4513]">+${item.pagesToday}</td>
+            <td class="py-3 px-3 text-right font-medium text-[#2C241E]">${item.pagesUpToNow}</td>
+            <td class="py-3 px-3 text-right text-[#6E6259]">${item.totalPages}</td>
+            <td class="py-3 px-3 text-right">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-100 text-emerald-900' : 'bg-[#EDE6DC] text-[#2C241E]'}">${pct}%</span>
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
+              <button type="button" data-entry-action="edit" data-id="${item.id}" class="text-xs font-medium text-[#2C241E] hover:underline px-1.5 py-0.5">Edit</button>
+              <button type="button" data-entry-action="delete" data-id="${item.id}" class="text-xs font-medium text-red-700 hover:underline px-1.5 py-0.5">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      historyMobileList.innerHTML = filtered.map(item => {
+        const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        return `
+          <div class="border border-[#E5DDD0] rounded-xl p-3.5 bg-white space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-semibold text-sm text-[#2C241E]">${escapeHtml(item.bookTitle)}</p>
+                <p class="text-[11px] text-[#6E6259]">${formatDisplayDate(item.date)}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-100 text-emerald-900' : 'bg-[#EDE6DC] text-[#2C241E]'}">${pct}%</span>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-[#F2ECE2]">
+              <div class="space-x-3">
+                <span class="font-semibold text-[#8B4513]">+${item.pagesToday} today</span>
+                <span class="text-[#6E6259]">Page <strong class="text-[#2C241E]">${item.pagesUpToNow}</strong> / ${item.totalPages}</span>
+              </div>
+              <div class="space-x-2">
+                <button type="button" data-entry-action="edit" data-id="${item.id}" class="font-semibold text-[#2C241E] underline">Edit</button>
+                <button type="button" data-entry-action="delete" data-id="${item.id}" class="font-semibold text-red-700 underline">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleHistoryAction(e) {
+      const btn = e.target.closest('button[data-entry-action]');
+      if (!btn) return;
+      const action = btn.dataset.entryAction;
+      const id = btn.dataset.id;
+
+      if (action === 'delete') {
+        deleteEntryFromStore(id);
+      } else if (action === 'edit') {
+        const target = entries.find(item => item.id === id);
+        if (!target) return;
+        editEntryId.value = target.id;
+        formHeading.textContent = 'Edit Reading Entry';
+        submitBtn.textContent = 'Update Entry';
+        cancelEditBtn.classList.remove('hidden');
+        entryDate.value = target.date;
+        bookTitle.value = target.bookTitle;
+        pagesToday.value = target.pagesToday;
+        pagesUpToNow.value = target.pagesUpToNow;
+        totalPages.value = target.totalPages;
+        handleBookTitleChange();
+        readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    historyTableBody.addEventListener('click', handleHistoryAction);
+    historyMobileList.addEventListener('click', handleHistoryAction);
+    searchInput.addEventListener('input', renderHistory);
+    sortSelect.addEventListener('change', renderHistory);
+
+    // CSV Export
+    exportCsvBtn.addEventListener('click', () => {
+      if (entries.length === 0) {
+        alert('No reading entries to export yet.');
+        return;
+      }
+      const headers = ['Date', 'Book Title', 'Pages Read Today', 'Pages Up To Now', 'Total Pages', 'Progress %'];
+      const rows = entries.map(e => {
+        const pct = e.totalPages > 0 ? Math.min(100, Math.round((e.pagesUpToNow / e.totalPages) * 100)) : 0;
+        return [
+          e.date,
+          `"${(e.bookTitle || '').replace(/"/g, '""')}"`,
+          e.pagesToday,
+          e.pagesUpToNow,
+          e.totalPages,
+          `${pct}%`
+        ].join(',');
+      });
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `folio-reading-log-${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderBooks();
+      renderHistory();
+    }
+
+    // Initialize App & Firebase Auth / Firestore
+    entryDate.value = getTodayISO();
+    updateAutoSyncUI();
+    entries = loadLocalEntries();
+    renderAll();
+
+    if (!isFirebaseConfigured) {
+      setupBanner.classList.remove('hidden');
+      updateConnectionBadge();
+    } else {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      db = initializeFirestore(app, {
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+      });
+
+      googleSignInBtn.classList.remove('hidden');
+      googleSignInBtn.classList.add('inline-flex');
+
+      getRedirectResult(auth).catch(() => {});
+
+      googleSignInBtn.addEventListener('click', async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            await signInWithRedirect(auth, provider);
+          } else {
+            alert('Sign-in error: ' + (err.message || err.code));
+          }
+        }
+      });
+
+      signOutBtn.addEventListener('click', async () => {
+        await signOut(auth);
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+
+        if (user) {
+          googleSignInBtn.classList.add('hidden');
+          googleSignInBtn.classList.remove('inline-flex');
+          userProfileChip.classList.remove('hidden');
+          userProfileChip.classList.add('inline-flex');
+          userEmailLabel.textContent = user.email || user.displayName || 'Signed In';
+
+          // Migrate any local-only entries into user's cloud collection
+          const localOnly = loadLocalEntries().filter(item => String(item.id).startsWith('local_'));
+          if (localOnly.length > 0) {
+            const colRef = collection(db, 'users', user.uid, 'reading_logs');
+            for (const item of localOnly) {
+              const { id, ...cleanData } = item;
+              await addDoc(colRef, {
+                ...cleanData,
+                serverCreatedAt: serverTimestamp()
+              });
+            }
+          }
+
+          const colRef = collection(db, 'users', user.uid, 'reading_logs');
+          unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+            entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            saveLocalEntries(entries);
+            renderAll();
+            updateConnectionBadge();
+          });
+        } else {
+          userProfileChip.classList.add('hidden');
+          userProfileChip.classList.remove('inline-flex');
+          googleSignInBtn.classList.remove('hidden');
+          googleSignInBtn.classList.add('inline-flex');
+          entries = loadLocalEntries();
+          renderAll();
+        }
+        updateConnectionBadge();
+      });
+    }
+  </script>
+</body>
+</html>
