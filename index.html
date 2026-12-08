@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#2C241E" />
+  <meta name="theme-color" content="#141210" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Folio" />
@@ -15,30 +15,24 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
             serif: ['Newsreader', 'Georgia', 'serif'],
             sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            paper: '#FAF7F2',
-            card: '#FFFDF9',
-            ink: '#2C241E',
-            muted: '#6E6259',
-            accent: '#8B4513',
-            accentDark: '#6B340E',
-            sand: '#EDE6DC',
-            sage: '#2E6F40',
           }
         }
       }
     }
   </script>
   <style>
+    :root {
+      color-scheme: dark;
+    }
     body {
-      background-color: #FAF7F2;
-      color: #2C241E;
+      background-color: #141210;
+      color: #F3EDE4;
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
@@ -49,41 +43,84 @@
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 1;
     }
+    input::placeholder {
+      color: #7D7267;
+    }
+
+    /* Eye-friendly low-glare warm heatmap tones for dark mode */
+    .heat-0 { background-color: #231F1B; border-color: #302A24; color: #7F7469; }
+    .heat-1 { background-color: #382A20; border-color: #4A382B; color: #CBBFB2; }
+    .heat-2 { background-color: #523927; border-color: #664832; color: #E2D7CA; }
+    .heat-3 { background-color: #6F492D; border-color: #845939; color: #F0E6DA; }
+    .heat-4 { background-color: #8F5A34; border-color: #A66B41; color: #FAF4EC; }
+
+    /* Compact Dark-Mode Scrubber Slider */
+    input[type="range"].folio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #2C2621;
+      outline: none;
+    }
+    input[type="range"].folio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #965D36;
+      border: 2px solid #D9B08C;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].folio-slider::-webkit-slider-thumb:active {
+      transform: scale(1.12);
+    }
+    input[type="range"].folio-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #965D36;
+      border: 2px solid #D9B08C;
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-[#141210] text-[#F3EDE4]">
 
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur border-b border-[#E5DDD0]">
+  <header class="sticky top-0 z-30 bg-[#141210]/95 backdrop-blur border-b border-[#322C26]">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#2C241E] text-[#FAF7F2] flex items-center justify-center font-editorial text-xl font-bold shadow-sm">
+        <div class="w-9 h-9 rounded-xl bg-[#2E2620] border border-[#423A32] text-[#F3EDE4] flex items-center justify-center font-editorial text-xl font-bold shadow-sm">
           F
         </div>
         <div>
-          <h1 class="font-editorial text-2xl font-bold leading-none tracking-tight text-[#2C241E]">Folio</h1>
-          <p class="text-[11px] text-[#6E6259] mt-0.5">Daily Reading Log &amp; Progress</p>
+          <h1 class="font-editorial text-2xl font-bold leading-none tracking-tight text-[#F3EDE4]">Folio</h1>
+          <p class="text-[11px] text-[#A89D91] mt-0.5">Daily Reading Log &amp; Progress</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Connection & Sync Status Badge -->
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="syncStatusText">Checking sync...</span>
         </span>
 
         <!-- Auth Controls -->
-        <button id="googleSignInBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2C241E] text-white hover:bg-[#43372E] transition shadow-sm">
+        <button id="googleSignInBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3EDE4] text-[#141210] hover:bg-[#E2D9CC] transition shadow-sm">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M21.35 11.1H12v2.98h5.35c-.23 1.38-1.66 4.05-5.35 4.05-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.68 14.55 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.18-1.12z"/>
           </svg>
           <span>Sign in with Google</span>
         </button>
 
-        <div id="userProfileChip" class="hidden items-center gap-2 bg-white border border-[#E5DDD0] rounded-full pl-2.5 pr-1.5 py-1">
-          <span id="userEmailLabel" class="text-xs text-[#2C241E] font-medium max-w-[140px] truncate"></span>
-          <button id="signOutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#2C241E] hover:bg-[#DFD5C7] font-medium transition">
+        <div id="userProfileChip" class="hidden items-center gap-2 bg-[#1F1B18] border border-[#322C26] rounded-full pl-2.5 pr-1.5 py-1">
+          <span id="userEmailLabel" class="text-xs text-[#F3EDE4] font-medium max-w-[140px] truncate"></span>
+          <button id="signOutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E] font-medium transition">
             Sign out
           </button>
         </div>
@@ -91,59 +128,50 @@
     </div>
   </header>
 
-  <!-- Setup Helper Banner (Shown only until firebaseConfig is pasted) -->
-  <div id="setupBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs text-amber-950">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div>
-        <strong>Local Offline Mode Active:</strong> Your entries are saved safely on this device. Paste your <code class="bg-amber-100 px-1 py-0.5 rounded">firebaseConfig</code> inside <code class="bg-amber-100 px-1 py-0.5 rounded">index.html</code> to enable Google Sign-In and multi-device cloud sync.
-      </div>
-    </div>
-  </div>
-
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
 
     <!-- 5 Dashboard Summary Cards -->
     <section aria-label="Reading Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Pages Today</p>
-        <p id="statToday" class="font-editorial text-3xl font-bold text-[#8B4513] mt-1">0</p>
-        <p id="statTodayDate" class="text-[11px] text-[#6E6259] mt-0.5">Today</p>
+      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
+        <p id="statToday" class="font-editorial text-3xl font-bold text-[#D99563] mt-1">0</p>
+        <p id="statTodayDate" class="text-[11px] text-[#A89D91] mt-0.5">Today</p>
       </div>
 
-      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">This Week</p>
-        <p id="statWeek" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
-        <p class="text-[11px] text-[#6E6259] mt-0.5">Mon – Sun pages</p>
+      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+        <p id="statWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
+        <p class="text-[11px] text-[#A89D91] mt-0.5">Mon – Sun pages</p>
       </div>
 
-      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">This Month</p>
-        <p id="statMonth" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
-        <p id="statMonthName" class="text-[11px] text-[#6E6259] mt-0.5">Current month</p>
+      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+        <p id="statMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
+        <p id="statMonthName" class="text-[11px] text-[#A89D91] mt-0.5">Current month</p>
       </div>
 
-      <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Books Tracked</p>
-        <p id="statBooks" class="font-editorial text-3xl font-bold text-[#2C241E] mt-1">0</p>
-        <p class="text-[11px] text-[#6E6259] mt-0.5">Active &amp; finished</p>
+      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Books Tracked</p>
+        <p id="statBooks" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
+        <p class="text-[11px] text-[#A89D91] mt-0.5">Active &amp; finished</p>
       </div>
 
-      <div class="col-span-2 sm:col-span-1 bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">Completed</p>
-        <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#2E6F40] mt-1">0</p>
-        <p class="text-[11px] text-[#6E6259] mt-0.5">Books finished</p>
+      <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
+        <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#7BC295] mt-1">0</p>
+        <p class="text-[11px] text-[#A89D91] mt-0.5">Books finished</p>
       </div>
     </section>
 
     <!-- Reading Entry Form -->
-    <section class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-5 shadow-sm">
+    <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-          <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#2C241E]">Log Reading Session</h2>
-          <p class="text-xs text-[#6E6259]">Record today's pages and your overall progress in the book.</p>
+          <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#F3EDE4]">Log Reading Session</h2>
+          <p class="text-xs text-[#A89D91]">Record today's pages and your overall progress in the book.</p>
         </div>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#EDE6DC] text-[#2C241E] hover:bg-[#DFD5C7]">
+        <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E]">
           Cancel Edit
         </button>
       </div>
@@ -154,34 +182,34 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <!-- Date -->
           <div>
-            <label for="entryDate" class="block text-xs font-semibold text-[#2C241E] mb-1">Date</label>
+            <label for="entryDate" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Date</label>
             <input id="entryDate" type="date" required
-              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
           </div>
 
           <!-- Book Title -->
           <div class="sm:col-span-2">
             <div class="flex items-center justify-between mb-1">
-              <label for="bookTitle" class="block text-xs font-semibold text-[#2C241E]">Book Title</label>
-              <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#EDE6DC] text-[#6B340E]"></span>
+              <label for="bookTitle" class="block text-xs font-semibold text-[#F3EDE4]">Book Title</label>
+              <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]"></span>
             </div>
             <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
-              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
             <datalist id="bookSuggestions"></datalist>
           </div>
         </div>
 
         <!-- Auto-sync Toggle Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FAF7F2] border border-[#E5DDD0] rounded-xl px-3.5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5">
           <div class="flex items-center gap-2.5">
             <label class="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" id="autoSyncToggle" class="sr-only peer" checked />
-              <div class="w-9 h-5 bg-[#D5CBBF] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#8B4513]"></div>
+              <div class="w-9 h-5 bg-[#4A423A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#965D36]"></div>
             </label>
-            <span class="text-xs font-semibold text-[#2C241E]">Auto-sync page fields</span>
-            <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E6F40]/15 text-[#2E6F40]">Linked</span>
+            <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync page fields</span>
+            <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
           </div>
-          <p id="syncModeHelp" class="text-[11px] text-[#6E6259]">
+          <p id="syncModeHelp" class="text-[11px] text-[#A89D91]">
             Typing either field automatically calculates the other.
           </p>
         </div>
@@ -189,33 +217,33 @@
         <!-- Pages Inputs -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label for="pagesToday" class="block text-xs font-semibold text-[#2C241E] mb-1">Pages Read Today</label>
+            <label for="pagesToday" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Today</label>
             <input id="pagesToday" type="number" min="0" step="1" placeholder="e.g., 25" required
-              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
           </div>
 
           <div>
-            <label for="pagesUpToNow" class="block text-xs font-semibold text-[#2C241E] mb-1">Pages Read Up To Now</label>
+            <label for="pagesUpToNow" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Up To Now</label>
             <input id="pagesUpToNow" type="number" min="0" step="1" placeholder="e.g., 145" required
-              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
           </div>
 
           <div>
-            <label for="totalPages" class="block text-xs font-semibold text-[#2C241E] mb-1">Total Pages in Book</label>
+            <label for="totalPages" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Total Pages in Book</label>
             <input id="totalPages" type="number" min="1" step="1" placeholder="e.g., 350" required
-              class="w-full rounded-xl border border-[#D8CEC0] bg-white px-3.5 py-2.5 text-sm text-[#2C241E] focus:outline-none focus:ring-2 focus:ring-[#8B4513]/30 focus:border-[#8B4513]" />
+              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
           </div>
         </div>
 
         <!-- Error & Live Preview Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <div class="space-y-1">
-            <p id="formError" class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5"></p>
-            <p id="livePreview" class="text-xs text-[#6E6259]">Enter pages above to preview session progress.</p>
+            <p id="formError" class="hidden text-xs font-medium text-red-300 bg-red-500/15 border border-red-500/35 rounded-lg px-3 py-1.5"></p>
+            <p id="livePreview" class="text-xs text-[#A89D91]">Enter pages above to preview session progress.</p>
           </div>
 
           <button id="submitBtn" type="submit"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#8B4513] hover:bg-[#6B340E] text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-sm font-semibold shadow-sm transition cursor-pointer">
             Save Reading Entry
           </button>
         </div>
@@ -226,32 +254,32 @@
     <section class="space-y-3">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="font-editorial text-xl font-bold text-[#2C241E]">Book Progress</h2>
-          <p class="text-xs text-[#6E6259]">Quickly update your current page or log a new session for any book.</p>
+          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Book Progress</h2>
+          <p class="text-xs text-[#A89D91]">Quickly update your current page or log a new session for any book.</p>
         </div>
       </div>
 
       <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      <div id="booksEmptyState" class="bg-[#FFFDF9] border border-dashed border-[#D8CEC0] rounded-2xl p-8 text-center">
-        <p class="font-editorial text-lg font-semibold text-[#2C241E]">No books tracked yet</p>
-        <p class="text-xs text-[#6E6259] mt-1">Log your first reading session above to see per-book progress bars here.</p>
+      <div id="booksEmptyState" class="bg-[#1F1B18] border border-dashed border-[#423A32] rounded-2xl p-8 text-center">
+        <p class="font-editorial text-lg font-semibold text-[#F3EDE4]">No books tracked yet</p>
+        <p class="text-xs text-[#A89D91] mt-1">Log your first reading session above to see per-book progress bars here.</p>
       </div>
     </section>
 
     <!-- Reading Log History -->
-    <section class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-5 shadow-sm space-y-4">
+    <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-editorial text-xl font-bold text-[#2C241E]">Reading Log History</h2>
-          <p id="historyCountLabel" class="text-xs text-[#6E6259]">0 entries logged</p>
+          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Log History</h2>
+          <p id="historyCountLabel" class="text-xs text-[#A89D91]">0 entries logged</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <input id="searchInput" type="search" placeholder="Search book..."
-            class="rounded-xl border border-[#D8CEC0] bg-white px-3 py-1.5 text-xs text-[#2C241E] focus:outline-none focus:border-[#8B4513]" />
+            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
 
           <select id="sortSelect"
-            class="rounded-xl border border-[#D8CEC0] bg-white px-3 py-1.5 text-xs text-[#2C241E] focus:outline-none focus:border-[#8B4513]">
+            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]">
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
             <option value="today-desc">Most Pages Today</option>
@@ -259,7 +287,7 @@
           </select>
 
           <button id="exportCsvBtn" type="button"
-            class="px-3 py-1.5 rounded-xl border border-[#D8CEC0] bg-[#FAF7F2] hover:bg-[#EDE6DC] text-xs font-semibold text-[#2C241E] transition">
+            class="px-3 py-1.5 rounded-xl border border-[#423A32] bg-[#292420] hover:bg-[#3D352E] text-xs font-semibold text-[#F3EDE4] transition">
             Export CSV
           </button>
         </div>
@@ -269,17 +297,17 @@
       <div class="hidden md:block overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="border-b border-[#E5DDD0] text-[11px] font-semibold uppercase tracking-wider text-[#6E6259]">
+            <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
               <th class="py-2.5 px-3">Date</th>
               <th class="py-2.5 px-3">Book</th>
               <th class="py-2.5 px-3 text-right">Today</th>
               <th class="py-2.5 px-3 text-right">Up To Now</th>
               <th class="py-2.5 px-3 text-right">Total</th>
               <th class="py-2.5 px-3 text-right">Progress</th>
-              <th class="py-2.5 px-3 text-right">Actions</th>
+              <th class="py-2.5 px-3 text-right">Edit</th>
             </tr>
           </thead>
-          <tbody id="historyTableBody" class="divide-y divide-[#EFE8DD] text-sm"></tbody>
+          <tbody id="historyTableBody" class="divide-y divide-[#2C2621] text-sm"></tbody>
         </table>
       </div>
 
@@ -287,17 +315,83 @@
       <div id="historyMobileList" class="md:hidden space-y-2.5"></div>
 
       <div id="historyEmptyState" class="py-8 text-center">
-        <p class="text-sm font-medium text-[#6E6259]">No matching reading entries found.</p>
+        <p class="text-sm font-medium text-[#A89D91]">No matching reading entries found.</p>
+      </div>
+    </section>
+
+    <!-- Reading Activity Calendar & Period Comparison -->
+    <section aria-label="Reading Activity Calendar" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Activity Calendar</h2>
+          <p class="text-xs text-[#A89D91]">Shading deepens with pages read — switch between Days, Months, and Years.</p>
+        </div>
+
+        <!-- Compact View Mode Switcher -->
+        <div role="tablist" aria-label="Activity granularity" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1 self-start sm:self-auto">
+          <button type="button" data-cal-mode="days" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Days</button>
+          <button type="button" data-cal-mode="months" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Months</button>
+          <button type="button" data-cal-mode="years" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Years</button>
+        </div>
+      </div>
+
+      <!-- Navigation & Compact Slider Control Bar -->
+      <div id="calControlsBar" class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button id="calPrevBtn" type="button" aria-label="Previous period"
+            class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
+            &lsaquo;
+          </button>
+
+          <div class="text-center">
+            <p id="calPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">December 2026</p>
+            <p id="calPeriodSubtitle" class="text-[11px] text-[#A89D91]">0 pages logged</p>
+          </div>
+
+          <button id="calNextBtn" type="button" aria-label="Next period"
+            class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
+            &rsaquo;
+          </button>
+        </div>
+
+        <!-- Compact Scrubber Slider -->
+        <div id="calSliderWrap" class="space-y-1">
+          <input id="calSlider" type="range" min="0" max="11" value="11" class="folio-slider" aria-label="Slide across time periods" />
+          <div class="flex items-center justify-between text-[10px] text-[#8E8377] font-medium px-0.5">
+            <span id="calSliderMinLabel">Jan</span>
+            <span id="calSliderMidLabel" class="text-[#B8AA9B]">Slide to browse</span>
+            <span id="calSliderMaxLabel">Dec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Calendar / Comparison Grid -->
+      <div id="calGridContainer"></div>
+
+      <!-- Compact Selected Tile Detail Strip -->
+      <div id="calDetailStrip" class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5 text-xs">
+        <span id="calDetailText" class="text-[#C9BDB0]">Tap any day, month, or year tile above to inspect exact page counts.</span>
+        <button id="calDrillBtn" type="button" class="hidden text-xs font-semibold text-[#D99563] hover:underline">
+          Open &rarr;
+        </button>
+      </div>
+
+      <!-- Eye-Friendly Color Intensity Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#8E8377]">
+        <span id="calScaleNote">Intensity scales to your reading volume.</span>
+        <div class="flex items-center gap-1.5">
+          <span>Less</span>
+          <span class="w-3.5 h-3.5 rounded heat-0 border inline-block" title="0 pages"></span>
+          <span class="w-3.5 h-3.5 rounded heat-1 border inline-block" title="Light"></span>
+          <span class="w-3.5 h-3.5 rounded heat-2 border inline-block" title="Moderate"></span>
+          <span class="w-3.5 h-3.5 rounded heat-3 border inline-block" title="Strong"></span>
+          <span class="w-3.5 h-3.5 rounded heat-4 border inline-block" title="Peak"></span>
+          <span>More</span>
+        </div>
       </div>
     </section>
 
   </main>
-
-  <!-- Undo Delete Toast -->
-  <div id="undoToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2C241E] text-[#FAF7F2] px-4 py-3 rounded-xl shadow-lg flex items-center gap-4 text-xs">
-    <span id="undoToastText">Entry deleted.</span>
-    <button id="undoDeleteBtn" type="button" class="font-bold text-amber-300 hover:text-amber-200 underline">Undo</button>
-  </div>
 
   <!-- Service Worker Registration -->
   <script>
@@ -327,43 +421,38 @@
       collection,
       doc,
       addDoc,
-      setDoc,
       updateDoc,
-      deleteDoc,
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    // =========================================================================
-    // STEP 1: PASTE YOUR OWN FIREBASE CONFIG BELOW (FROM FIREBASE CONSOLE)
-    // =========================================================================
     const firebaseConfig = {
-  apiKey: "AIzaSyBXJUTJMIvcsaIBQ2lRxEGeEBzS_LPZkIQ",
-  authDomain: "folio-tracker-2a52c.firebaseapp.com",
-  projectId: "folio-tracker-2a52c",
-  storageBucket: "folio-tracker-2a52c.firebasestorage.app",
-  messagingSenderId: "936519577797",
-  appId: "1:936519577797:web:0edce43e8ee852700080ac",
-  measurementId: "G-L6PKVK2TS5"
-  };
-    // =========================================================================
+      apiKey: "AIzaSyBXJUTJMIvcsaIBQ2lRxEGeEBzS_LPZkIQ",
+      authDomain: "folio-tracker-2a52c.firebaseapp.com",
+      projectId: "folio-tracker-2a52c",
+      storageBucket: "folio-tracker-2a52c.firebasestorage.app",
+      messagingSenderId: "936519577797",
+      appId: "1:936519577797:web:0edce43e8ee852700080ac",
+      measurementId: "G-L6PKVK2TS5"
+    };
 
     const LOCAL_STORAGE_KEY = 'folio_reading_entries_v2';
-    const isFirebaseConfigured = Boolean(
-      firebaseConfig.apiKey &&
-      !firebaseConfig.apiKey.includes('PASTE_YOUR') &&
-      firebaseConfig.projectId &&
-      !firebaseConfig.projectId.includes('PASTE_YOUR')
-    );
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
     // State
     let entries = [];
     let currentUser = null;
     let unsubscribeSnapshot = null;
-    let lastDeletedEntry = null;
-    let undoTimer = null;
-    let auth = null;
-    let db = null;
+
+    // Calendar View State
+    const initNow = new Date();
+    let calMode = 'days'; // 'days' | 'months' | 'years'
+    let calYear = initNow.getFullYear();
+    let calMonth = initNow.getMonth(); // 0..11
+    let calSelectedKey = ''; // 'YYYY-MM-DD' | 'YYYY-MM' | 'YYYY'
+    let calYearWindowStart = initNow.getFullYear() - 5;
 
     // DOM Elements
     const syncStatusBadge = document.getElementById('syncStatusBadge');
@@ -373,7 +462,6 @@
     const userProfileChip = document.getElementById('userProfileChip');
     const userEmailLabel = document.getElementById('userEmailLabel');
     const signOutBtn = document.getElementById('signOutBtn');
-    const setupBanner = document.getElementById('setupBanner');
 
     const statToday = document.getElementById('statToday');
     const statTodayDate = document.getElementById('statTodayDate');
@@ -410,9 +498,22 @@
     const historyTableBody = document.getElementById('historyTableBody');
     const historyMobileList = document.getElementById('historyMobileList');
     const historyEmptyState = document.getElementById('historyEmptyState');
-    const undoToast = document.getElementById('undoToast');
-    const undoToastText = document.getElementById('undoToastText');
-    const undoDeleteBtn = document.getElementById('undoDeleteBtn');
+
+    // Calendar DOM Elements
+    const calModeBtns = document.querySelectorAll('.cal-mode-btn');
+    const calPrevBtn = document.getElementById('calPrevBtn');
+    const calNextBtn = document.getElementById('calNextBtn');
+    const calPeriodTitle = document.getElementById('calPeriodTitle');
+    const calPeriodSubtitle = document.getElementById('calPeriodSubtitle');
+    const calSliderWrap = document.getElementById('calSliderWrap');
+    const calSlider = document.getElementById('calSlider');
+    const calSliderMinLabel = document.getElementById('calSliderMinLabel');
+    const calSliderMidLabel = document.getElementById('calSliderMidLabel');
+    const calSliderMaxLabel = document.getElementById('calSliderMaxLabel');
+    const calGridContainer = document.getElementById('calGridContainer');
+    const calDetailText = document.getElementById('calDetailText');
+    const calDrillBtn = document.getElementById('calDrillBtn');
+    const calScaleNote = document.getElementById('calScaleNote');
 
     // Date Helpers (Local Timezone Safe)
     function getTodayISO() {
@@ -437,7 +538,7 @@
 
     function getStartOfWeek(dateObj) {
       const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      const day = d.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
+      const day = d.getDay();
       const diffToMonday = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diffToMonday);
       return d;
@@ -446,24 +547,17 @@
     // Status Indicator
     function updateConnectionBadge() {
       const online = navigator.onLine;
-      if (!isFirebaseConfigured) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200';
-        syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
-        syncStatusText.textContent = online ? 'Local Mode (Setup Pending)' : 'Offline • Saved Locally';
-        return;
-      }
-
       if (!online) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200';
-        syncDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         syncStatusText.textContent = 'Offline • Saved Locally';
       } else if (currentUser) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-900 border border-emerald-200';
-        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         syncStatusText.textContent = 'Cloud Synced';
       } else {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-stone-200 text-stone-800 border border-stone-300';
-        syncDot.className = 'w-2 h-2 rounded-full bg-stone-500';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#2E2823] text-[#D6CFC7] border border-[#443C35]';
+        syncDot.className = 'w-2 h-2 rounded-full bg-[#A89D91]';
         syncStatusText.textContent = 'Sign in to Sync';
       }
     }
@@ -535,11 +629,11 @@
       const linked = autoSyncToggle.checked;
       if (linked) {
         syncModeBadge.textContent = 'Linked';
-        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#2E6F40]/15 text-[#2E6F40]';
+        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
         syncModeHelp.textContent = 'Typing either field automatically calculates the other.';
       } else {
         syncModeBadge.textContent = 'Independent';
-        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300';
         syncModeHelp.textContent = 'Both fields can be edited independently without overwriting each other.';
       }
     }
@@ -605,9 +699,9 @@
     bookTitle.addEventListener('change', handleBookTitleChange);
     autoSyncToggle.addEventListener('change', updateAutoSyncUI);
 
-    // CRUD Operations (Works Online + Offline + Local Mode)
+    // Save / Update Operations (No Delete Functionality)
     async function saveEntryToStore(entryObj, existingId = '') {
-      if (isFirebaseConfigured && currentUser && db) {
+      if (currentUser && db) {
         const colRef = collection(db, 'users', currentUser.uid, 'reading_logs');
         if (existingId) {
           const docRef = doc(db, 'users', currentUser.uid, 'reading_logs', existingId);
@@ -636,41 +730,6 @@
         renderAll();
       }
     }
-
-    async function deleteEntryFromStore(id) {
-      const target = entries.find(e => e.id === id);
-      if (!target) return;
-      lastDeletedEntry = { ...target };
-
-      if (isFirebaseConfigured && currentUser && db && !id.startsWith('local_')) {
-        await deleteDoc(doc(db, 'users', currentUser.uid, 'reading_logs', id));
-      } else {
-        entries = entries.filter(e => e.id !== id);
-        saveLocalEntries(entries);
-        renderAll();
-      }
-
-      showUndoToast(`Deleted "${target.bookTitle}" (${formatDisplayDate(target.date)})`);
-    }
-
-    function showUndoToast(msg) {
-      undoToastText.textContent = msg;
-      undoToast.classList.remove('hidden');
-      if (undoTimer) clearTimeout(undoTimer);
-      undoTimer = setTimeout(() => {
-        undoToast.classList.add('hidden');
-        lastDeletedEntry = null;
-      }, 6000);
-    }
-
-    undoDeleteBtn.addEventListener('click', async () => {
-      if (!lastDeletedEntry) return;
-      const toRestore = { ...lastDeletedEntry };
-      delete toRestore.id;
-      lastDeletedEntry = null;
-      undoToast.classList.add('hidden');
-      await saveEntryToStore(toRestore);
-    });
 
     // Form Submit & Edit Reset
     function resetFormToCreate() {
@@ -795,49 +854,49 @@
         const isDone = b.totalPages > 0 && b.upToNow >= b.totalPages;
 
         return `
-          <div class="bg-[#FFFDF9] border border-[#E5DDD0] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-editorial text-lg font-bold text-[#2C241E] leading-snug">${escapeHtml(b.title)}</h3>
+                <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug">${escapeHtml(b.title)}</h3>
                 ${isDone
-                  ? '<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900">Completed</span>'
-                  : `<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EDE6DC] text-[#6B340E]">${pct}%</span>`
+                  ? '<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Completed</span>'
+                  : `<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>`
                 }
               </div>
 
               <div class="mt-2.5">
-                <div class="flex justify-between text-xs text-[#6E6259] mb-1">
-                  <span>Page <strong class="text-[#2C241E]">${b.upToNow}</strong> of ${b.totalPages}</span>
+                <div class="flex justify-between text-xs text-[#A89D91] mb-1">
+                  <span>Page <strong class="text-[#F3EDE4]">${b.upToNow}</strong> of ${b.totalPages}</span>
                   <span>${isDone ? 'Finished!' : `${remaining} pages left`}</span>
                 </div>
-                <div class="w-full h-2.5 bg-[#EDE6DC] rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#2E6F40]' : 'bg-[#8B4513]'}" style="width: ${pct}%"></div>
+                <div class="w-full h-2.5 bg-[#2E2823] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#46875E]' : 'bg-[#965D36]'}" style="width: ${pct}%"></div>
                 </div>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFE8DD]">
-              <span class="text-[11px] text-[#6E6259]">
-                ${b.todayPages > 0 ? `<strong class="text-[#8B4513]">+${b.todayPages}</strong> pages today` : `Last read ${formatDisplayDate(b.lastDate)}`}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
+              <span class="text-[11px] text-[#A89D91]">
+                ${b.todayPages > 0 ? `<strong class="text-[#D99563]">+${b.todayPages}</strong> pages today` : `Last read ${formatDisplayDate(b.lastDate)}`}
               </span>
               <div class="flex items-center gap-1.5">
                 <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#EDE6DC] hover:bg-[#DFD5C7] text-[#2C241E] transition">
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#F3EDE4] transition">
                   Update Page
                 </button>
                 <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#8B4513] hover:bg-[#6B340E] text-white transition">
+                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] transition">
                   + Log
                 </button>
               </div>
             </div>
 
             <!-- Inline Quick Page Updater -->
-            <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#D8CEC0]">
+            <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32]">
               <div class="flex items-center gap-2">
                 <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
-                  class="quick-page-input w-24 rounded-lg border border-[#D8CEC0] bg-white px-2.5 py-1 text-xs text-[#2C241E]" />
-                <span class="text-[11px] text-[#6E6259]">/ ${b.totalPages}</span>
+                  class="quick-page-input w-24 rounded-lg border border-[#423A32] bg-[#292420] px-2.5 py-1 text-xs text-[#F3EDE4]" />
+                <span class="text-[11px] text-[#A89D91]">/ ${b.totalPages}</span>
                 <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
                   class="ml-auto px-3 py-1 rounded-lg bg-[#2E6F40] text-white text-xs font-semibold hover:opacity-90">
                   Save
@@ -890,7 +949,7 @@
       }
     });
 
-    // Render Reading History
+    // Render Reading History (Edit Only — No Delete Option)
     function renderHistory() {
       const q = searchInput.value.trim().toLowerCase();
       const sortMode = sortSelect.value;
@@ -928,18 +987,17 @@
       historyTableBody.innerHTML = filtered.map(item => {
         const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
         return `
-          <tr class="hover:bg-[#FAF7F2]/80 transition">
-            <td class="py-3 px-3 whitespace-nowrap text-xs text-[#6E6259]">${formatDisplayDate(item.date)}</td>
-            <td class="py-3 px-3 font-medium text-[#2C241E]">${escapeHtml(item.bookTitle)}</td>
-            <td class="py-3 px-3 text-right font-semibold text-[#8B4513]">+${item.pagesToday}</td>
-            <td class="py-3 px-3 text-right font-medium text-[#2C241E]">${item.pagesUpToNow}</td>
-            <td class="py-3 px-3 text-right text-[#6E6259]">${item.totalPages}</td>
+          <tr class="hover:bg-[#292420]/80 transition">
+            <td class="py-3 px-3 whitespace-nowrap text-xs text-[#A89D91]">${formatDisplayDate(item.date)}</td>
+            <td class="py-3 px-3 font-medium text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</td>
+            <td class="py-3 px-3 text-right font-semibold text-[#D99563]">+${item.pagesToday}</td>
+            <td class="py-3 px-3 text-right font-medium text-[#F3EDE4]">${item.pagesUpToNow}</td>
+            <td class="py-3 px-3 text-right text-[#A89D91]">${item.totalPages}</td>
             <td class="py-3 px-3 text-right">
-              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-100 text-emerald-900' : 'bg-[#EDE6DC] text-[#2C241E]'}">${pct}%</span>
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#2E2823] text-[#F3EDE4]'}">${pct}%</span>
             </td>
-            <td class="py-3 px-3 text-right whitespace-nowrap space-x-1">
-              <button type="button" data-entry-action="edit" data-id="${item.id}" class="text-xs font-medium text-[#2C241E] hover:underline px-1.5 py-0.5">Edit</button>
-              <button type="button" data-entry-action="delete" data-id="${item.id}" class="text-xs font-medium text-red-700 hover:underline px-1.5 py-0.5">Delete</button>
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+              <button type="button" data-entry-action="edit" data-id="${item.id}" class="text-xs font-medium text-[#E0A77B] hover:underline px-1.5 py-0.5">Edit</button>
             </td>
           </tr>
         `;
@@ -948,22 +1006,21 @@
       historyMobileList.innerHTML = filtered.map(item => {
         const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
         return `
-          <div class="border border-[#E5DDD0] rounded-xl p-3.5 bg-white space-y-2">
+          <div class="border border-[#322C26] rounded-xl p-3.5 bg-[#292420] space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <p class="font-semibold text-sm text-[#2C241E]">${escapeHtml(item.bookTitle)}</p>
-                <p class="text-[11px] text-[#6E6259]">${formatDisplayDate(item.date)}</p>
+                <p class="font-semibold text-sm text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</p>
+                <p class="text-[11px] text-[#A89D91]">${formatDisplayDate(item.date)}</p>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-100 text-emerald-900' : 'bg-[#EDE6DC] text-[#2C241E]'}">${pct}%</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#1F1B18] text-[#F3EDE4]'}">${pct}%</span>
             </div>
-            <div class="flex items-center justify-between text-xs pt-1 border-t border-[#F2ECE2]">
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-[#322C26]">
               <div class="space-x-3">
-                <span class="font-semibold text-[#8B4513]">+${item.pagesToday} today</span>
-                <span class="text-[#6E6259]">Page <strong class="text-[#2C241E]">${item.pagesUpToNow}</strong> / ${item.totalPages}</span>
+                <span class="font-semibold text-[#D99563]">+${item.pagesToday} today</span>
+                <span class="text-[#A89D91]">Page <strong class="text-[#F3EDE4]">${item.pagesUpToNow}</strong> / ${item.totalPages}</span>
               </div>
-              <div class="space-x-2">
-                <button type="button" data-entry-action="edit" data-id="${item.id}" class="font-semibold text-[#2C241E] underline">Edit</button>
-                <button type="button" data-entry-action="delete" data-id="${item.id}" class="font-semibold text-red-700 underline">Delete</button>
+              <div>
+                <button type="button" data-entry-action="edit" data-id="${item.id}" class="font-semibold text-[#E0A77B] underline">Edit</button>
               </div>
             </div>
           </div>
@@ -972,34 +1029,439 @@
     }
 
     function handleHistoryAction(e) {
-      const btn = e.target.closest('button[data-entry-action]');
+      const btn = e.target.closest('button[data-entry-action="edit"]');
       if (!btn) return;
-      const action = btn.dataset.entryAction;
       const id = btn.dataset.id;
+      const target = entries.find(item => item.id === id);
+      if (!target) return;
 
-      if (action === 'delete') {
-        deleteEntryFromStore(id);
-      } else if (action === 'edit') {
-        const target = entries.find(item => item.id === id);
-        if (!target) return;
-        editEntryId.value = target.id;
-        formHeading.textContent = 'Edit Reading Entry';
-        submitBtn.textContent = 'Update Entry';
-        cancelEditBtn.classList.remove('hidden');
-        entryDate.value = target.date;
-        bookTitle.value = target.bookTitle;
-        pagesToday.value = target.pagesToday;
-        pagesUpToNow.value = target.pagesUpToNow;
-        totalPages.value = target.totalPages;
-        handleBookTitleChange();
-        readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      editEntryId.value = target.id;
+      formHeading.textContent = 'Edit Reading Entry';
+      submitBtn.textContent = 'Update Entry';
+      cancelEditBtn.classList.remove('hidden');
+      entryDate.value = target.date;
+      bookTitle.value = target.bookTitle;
+      pagesToday.value = target.pagesToday;
+      pagesUpToNow.value = target.pagesUpToNow;
+      totalPages.value = target.totalPages;
+      handleBookTitleChange();
+      readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     historyTableBody.addEventListener('click', handleHistoryAction);
     historyMobileList.addEventListener('click', handleHistoryAction);
     searchInput.addEventListener('input', renderHistory);
     sortSelect.addEventListener('change', renderHistory);
+
+    // =========================================================================
+    // READING ACTIVITY CALENDAR & PERIOD COMPARISON (DAYS / MONTHS / YEARS)
+    // =========================================================================
+    function buildActivityAggregates() {
+      const byDay = new Map();   // 'YYYY-MM-DD' -> { pages, books: Map(title -> pages) }
+      const byMonth = new Map(); // 'YYYY-MM' -> { pages, activeDays: Set }
+      const byYear = new Map();  // 'YYYY' -> { pages, activeDays: Set }
+
+      const currentYr = new Date().getFullYear();
+      let minYear = currentYr - 3;
+      let maxYear = currentYr;
+
+      for (const item of entries) {
+        const dt = parseLocalDate(item.date);
+        if (!dt) continue;
+        const pages = Math.max(0, Number(item.pagesToday) || 0);
+        const y = dt.getFullYear();
+        const m = dt.getMonth();
+        const dKey = item.date;
+        const mKey = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const yKey = String(y);
+
+        if (y < minYear) minYear = y;
+        if (y > maxYear) maxYear = y;
+
+        // Day aggregate
+        if (!byDay.has(dKey)) {
+          byDay.set(dKey, { pages: 0, books: new Map() });
+        }
+        const dayObj = byDay.get(dKey);
+        dayObj.pages += pages;
+        const bName = (item.bookTitle || '').trim();
+        if (bName) {
+          dayObj.books.set(bName, (dayObj.books.get(bName) || 0) + pages);
+        }
+
+        // Month aggregate
+        if (!byMonth.has(mKey)) {
+          byMonth.set(mKey, { pages: 0, activeDays: new Set() });
+        }
+        const monthObj = byMonth.get(mKey);
+        monthObj.pages += pages;
+        if (pages > 0) monthObj.activeDays.add(dKey);
+
+        // Year aggregate
+        if (!byYear.has(yKey)) {
+          byYear.set(yKey, { pages: 0, activeDays: new Set() });
+        }
+        const yearObj = byYear.get(yKey);
+        yearObj.pages += pages;
+        if (pages > 0) yearObj.activeDays.add(dKey);
+      }
+
+      return { byDay, byMonth, byYear, minYear, maxYear };
+    }
+
+    function getHeatLevel(value, maxRef) {
+      if (!value || value <= 0) return 0;
+      const ratio = value / Math.max(1, maxRef);
+      if (ratio <= 0.25) return 1;
+      if (ratio <= 0.5) return 2;
+      if (ratio <= 0.75) return 3;
+      return 4;
+    }
+
+    function updateCalendarModeButtons() {
+      calModeBtns.forEach(btn => {
+        const active = btn.dataset.calMode === calMode;
+        btn.className = active
+          ? 'cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#2E2823] text-[#F3EDE4] border border-[#453C34]'
+          : 'cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+      });
+    }
+
+    function renderActivityCalendar() {
+      updateCalendarModeButtons();
+      const agg = buildActivityAggregates();
+      const todayISO = getTodayISO();
+
+      if (calMode === 'days') {
+        renderDaysCalendar(agg, todayISO);
+      } else if (calMode === 'months') {
+        renderMonthsComparison(agg);
+      } else {
+        renderYearsComparison(agg);
+      }
+    }
+
+    function renderDaysCalendar(agg, todayISO) {
+      const mKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+      const monthStats = agg.byMonth.get(mKey) || { pages: 0, activeDays: new Set() };
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const firstDayObj = new Date(calYear, calMonth, 1);
+      const startOffset = (firstDayObj.getDay() + 6) % 7; // Mon=0 .. Sun=6
+
+      // Find max pages on a single day in this month (floor of 40 for steady visual scaling)
+      let monthMaxDay = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const p = (agg.byDay.get(iso)?.pages) || 0;
+        if (p > monthMaxDay) monthMaxDay = p;
+      }
+      const scaleMax = Math.max(40, monthMaxDay);
+
+      calPeriodTitle.textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
+      calPeriodSubtitle.textContent = `${monthStats.pages.toLocaleString()} pages across ${monthStats.activeDays.size} active ${monthStats.activeDays.size === 1 ? 'day' : 'days'}`;
+      calScaleNote.textContent = `Daily shading scaled to ${scaleMax} pages max in ${MONTH_SHORT[calMonth]}.`;
+
+      // Configure slider to scrub 0..11 months within calYear
+      calSliderWrap.classList.remove('hidden');
+      calSlider.min = 0;
+      calSlider.max = 11;
+      calSlider.value = calMonth;
+      calSliderMinLabel.textContent = `Jan ${calYear}`;
+      calSliderMidLabel.textContent = `Slide months (${calYear})`;
+      calSliderMaxLabel.textContent = `Dec ${calYear}`;
+
+      let cellsHtml = WEEKDAY_SHORT.map(w =>
+        `<div class="text-center text-[10px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
+      ).join('');
+
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += `<div class="h-10 sm:h-11 rounded-lg bg-transparent"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const info = agg.byDay.get(iso);
+        const pages = info ? info.pages : 0;
+        const level = getHeatLevel(pages, scaleMax);
+        const isToday = iso === todayISO;
+        const isSelected = calSelectedKey === iso;
+        const ringClass = isSelected
+          ? 'ring-2 ring-[#D9B08C]'
+          : (isToday ? 'ring-1 ring-[#B8835A]/80' : '');
+
+        cellsHtml += `
+          <button type="button" data-cal-select="day" data-key="${iso}"
+            title="${formatDisplayDate(iso)}: ${pages} pages"
+            class="heat-${level} ${ringClass} h-10 sm:h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            <span class="text-xs font-semibold">${d}</span>
+            ${pages > 0 ? `<span class="text-[9px] mt-0.5 opacity-85">${pages}p</span>` : ''}
+          </button>
+        `;
+      }
+
+      calGridContainer.innerHTML = `<div class="grid grid-cols-7 gap-1.5">${cellsHtml}</div>`;
+      updateCalDetailStrip(agg);
+    }
+
+    function renderMonthsComparison(agg) {
+      const yKey = String(calYear);
+      const yearStats = agg.byYear.get(yKey) || { pages: 0, activeDays: new Set() };
+
+      let maxMonthPages = 0;
+      const monthTotals = [];
+      for (let m = 0; m < 12; m++) {
+        const mk = `${calYear}-${String(m + 1).padStart(2, '0')}`;
+        const obj = agg.byMonth.get(mk) || { pages: 0, activeDays: new Set() };
+        monthTotals.push({ m, mk, pages: obj.pages, activeDays: obj.activeDays.size });
+        if (obj.pages > maxMonthPages) maxMonthPages = obj.pages;
+      }
+      const scaleMax = Math.max(200, maxMonthPages);
+
+      calPeriodTitle.textContent = `${calYear} — Monthly Comparison`;
+      calPeriodSubtitle.textContent = `${yearStats.pages.toLocaleString()} pages across ${yearStats.activeDays.size} active days`;
+      calScaleNote.textContent = `Monthly shading scaled to ${scaleMax.toLocaleString()} pages max in ${calYear}.`;
+
+      // Configure slider to scrub years
+      const sliderMinY = Math.min(agg.minYear, calYear);
+      const sliderMaxY = Math.max(agg.maxYear, calYear);
+      if (sliderMaxY > sliderMinY) {
+        calSliderWrap.classList.remove('hidden');
+        calSlider.min = sliderMinY;
+        calSlider.max = sliderMaxY;
+        calSlider.value = calYear;
+        calSliderMinLabel.textContent = String(sliderMinY);
+        calSliderMidLabel.textContent = 'Slide across years';
+        calSliderMaxLabel.textContent = String(sliderMaxY);
+      } else {
+        calSliderWrap.classList.add('hidden');
+      }
+
+      const now = new Date();
+      const curMKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      const tilesHtml = monthTotals.map(item => {
+        const level = getHeatLevel(item.pages, scaleMax);
+        const isCurrent = item.mk === curMKey;
+        const isSelected = calSelectedKey === item.mk;
+        const ringClass = isSelected
+          ? 'ring-2 ring-[#D9B08C]'
+          : (isCurrent ? 'ring-1 ring-[#B8835A]/80' : '');
+
+        return `
+          <button type="button" data-cal-select="month" data-key="${item.mk}" data-year="${calYear}" data-month="${item.m}"
+            class="heat-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[68px]">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
+              ${item.activeDays > 0 ? `<span class="text-[10px] opacity-75">${item.activeDays}d</span>` : ''}
+            </div>
+            <p class="font-editorial text-base font-bold mt-1 leading-none">
+              ${item.pages > 0 ? item.pages.toLocaleString() : '0'}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>
+            </p>
+          </button>
+        `;
+      }).join('');
+
+      calGridContainer.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-2">${tilesHtml}</div>`;
+      updateCalDetailStrip(agg);
+    }
+
+    function renderYearsComparison(agg) {
+      const spanSize = 6;
+      const latestY = Math.max(agg.maxYear, new Date().getFullYear());
+      const earliestY = Math.min(agg.minYear, latestY - (spanSize - 1));
+      const maxStart = Math.max(earliestY, latestY - (spanSize - 1));
+      if (calYearWindowStart < earliestY) calYearWindowStart = earliestY;
+      if (calYearWindowStart > maxStart) calYearWindowStart = maxStart;
+
+      const displayYears = [];
+      for (let y = calYearWindowStart; y < calYearWindowStart + spanSize; y++) {
+        const yk = String(y);
+        const obj = agg.byYear.get(yk) || { pages: 0, activeDays: new Set() };
+        displayYears.push({ y, yk, pages: obj.pages, activeDays: obj.activeDays.size });
+      }
+
+      let maxYearPages = 0;
+      let totalAcrossAll = 0;
+      for (const obj of agg.byYear.values()) {
+        totalAcrossAll += obj.pages;
+        if (obj.pages > maxYearPages) maxYearPages = obj.pages;
+      }
+      const scaleMax = Math.max(1000, maxYearPages);
+
+      const firstDisp = displayYears[0].y;
+      const lastDisp = displayYears[displayYears.length - 1].y;
+      calPeriodTitle.textContent = `Years (${firstDisp} – ${lastDisp})`;
+      calPeriodSubtitle.textContent = `${totalAcrossAll.toLocaleString()} total pages logged across all years`;
+      calScaleNote.textContent = `Yearly shading scaled to ${scaleMax.toLocaleString()} pages peak year.`;
+
+      if (maxStart > earliestY) {
+        calSliderWrap.classList.remove('hidden');
+        calSlider.min = earliestY;
+        calSlider.max = maxStart;
+        calSlider.value = calYearWindowStart;
+        calSliderMinLabel.textContent = String(earliestY);
+        calSliderMidLabel.textContent = 'Slide year window';
+        calSliderMaxLabel.textContent = String(latestY);
+      } else {
+        calSliderWrap.classList.add('hidden');
+      }
+
+      const curYearStr = String(new Date().getFullYear());
+      const tilesHtml = displayYears.map(item => {
+        const level = getHeatLevel(item.pages, scaleMax);
+        const isCurrent = item.yk === curYearStr;
+        const isSelected = calSelectedKey === item.yk;
+        const pctWidth = item.pages > 0 ? Math.max(6, Math.min(100, Math.round((item.pages / scaleMax) * 100))) : 0;
+        const ringClass = isSelected
+          ? 'ring-2 ring-[#D9B08C]'
+          : (isCurrent ? 'ring-1 ring-[#B8835A]/80' : '');
+
+        return `
+          <button type="button" data-cal-select="year" data-key="${item.yk}" data-year="${item.y}"
+            class="heat-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold">${item.y}</span>
+              <span class="text-[10px] opacity-75">${item.activeDays}d</span>
+            </div>
+            <p class="font-editorial text-xl font-bold leading-none">
+              ${item.pages.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">pages</span>
+            </p>
+            <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
+              <div class="h-full rounded-full bg-[#E0A77B]/75" style="width: ${pctWidth}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      calGridContainer.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${tilesHtml}</div>`;
+      updateCalDetailStrip(agg);
+    }
+
+    function updateCalDetailStrip(agg) {
+      calDrillBtn.classList.add('hidden');
+      calDrillBtn.dataset.drillAction = '';
+
+      if (calMode === 'days') {
+        const key = (calSelectedKey && calSelectedKey.length === 10) ? calSelectedKey : getTodayISO();
+        const info = agg.byDay.get(key);
+        const pages = info ? info.pages : 0;
+        if (pages > 0) {
+          const bookParts = Array.from(info.books.entries())
+            .map(([t, p]) => `${escapeHtml(t)} (+${p})`)
+            .join(', ');
+          calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${formatDisplayDate(key)}</strong> &bull; <strong class="text-[#D99563]">${pages} pages</strong> &bull; ${bookParts}`;
+        } else {
+          calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${formatDisplayDate(key)}</strong> &bull; No pages logged on this day.`;
+        }
+      } else if (calMode === 'months') {
+        const key = (calSelectedKey && calSelectedKey.length === 7)
+          ? calSelectedKey
+          : `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+        const [yStr, mStr] = key.split('-');
+        const mIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
+        const info = agg.byMonth.get(key);
+        const pages = info ? info.pages : 0;
+        const activeDays = info ? info.activeDays.size : 0;
+        const avg = activeDays > 0 ? Math.round(pages / activeDays) : 0;
+
+        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${MONTH_NAMES[mIdx]} ${yStr}</strong> &bull; <strong class="text-[#D99563]">${pages.toLocaleString()} pages</strong> &bull; ${activeDays} active days${activeDays > 0 ? ` (~${avg}p/day)` : ''}`;
+        calDrillBtn.textContent = `Open ${MONTH_SHORT[mIdx]} Calendar →`;
+        calDrillBtn.dataset.drillAction = 'open-month';
+        calDrillBtn.dataset.year = yStr;
+        calDrillBtn.dataset.month = String(mIdx);
+        calDrillBtn.classList.remove('hidden');
+      } else {
+        const key = (calSelectedKey && calSelectedKey.length === 4) ? calSelectedKey : String(calYear);
+        const info = agg.byYear.get(key);
+        const pages = info ? info.pages : 0;
+        const activeDays = info ? info.activeDays.size : 0;
+        const avg = activeDays > 0 ? Math.round(pages / activeDays) : 0;
+
+        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">Year ${key}</strong> &bull; <strong class="text-[#D99563]">${pages.toLocaleString()} pages</strong> &bull; ${activeDays} active days${activeDays > 0 ? ` (~${avg}p/day)` : ''}`;
+        calDrillBtn.textContent = `Compare ${key} Months →`;
+        calDrillBtn.dataset.drillAction = 'open-year';
+        calDrillBtn.dataset.year = key;
+        calDrillBtn.classList.remove('hidden');
+      }
+    }
+
+    // Calendar Controls Events
+    calModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        calMode = btn.dataset.calMode;
+        calSelectedKey = '';
+        renderActivityCalendar();
+      });
+    });
+
+    calPrevBtn.addEventListener('click', () => {
+      if (calMode === 'days') {
+        calMonth--;
+        if (calMonth < 0) {
+          calMonth = 11;
+          calYear--;
+        }
+      } else if (calMode === 'months') {
+        calYear--;
+      } else {
+        calYearWindowStart--;
+      }
+      calSelectedKey = '';
+      renderActivityCalendar();
+    });
+
+    calNextBtn.addEventListener('click', () => {
+      if (calMode === 'days') {
+        calMonth++;
+        if (calMonth > 11) {
+          calMonth = 0;
+          calYear++;
+        }
+      } else if (calMode === 'months') {
+        calYear++;
+      } else {
+        calYearWindowStart++;
+      }
+      calSelectedKey = '';
+      renderActivityCalendar();
+    });
+
+    calSlider.addEventListener('input', () => {
+      const val = parseInt(calSlider.value, 10);
+      if (isNaN(val)) return;
+      if (calMode === 'days') {
+        calMonth = val;
+      } else if (calMode === 'months') {
+        calYear = val;
+      } else {
+        calYearWindowStart = val;
+      }
+      calSelectedKey = '';
+      renderActivityCalendar();
+    });
+
+    calGridContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cal-select]');
+      if (!btn) return;
+      calSelectedKey = btn.dataset.key;
+      renderActivityCalendar();
+    });
+
+    calDrillBtn.addEventListener('click', () => {
+      const action = calDrillBtn.dataset.drillAction;
+      if (action === 'open-month') {
+        calYear = parseInt(calDrillBtn.dataset.year, 10);
+        calMonth = parseInt(calDrillBtn.dataset.month, 10);
+        calMode = 'days';
+        calSelectedKey = '';
+        renderActivityCalendar();
+      } else if (action === 'open-year') {
+        calYear = parseInt(calDrillBtn.dataset.year, 10);
+        calMode = 'months';
+        calSelectedKey = '';
+        renderActivityCalendar();
+      }
+    });
 
     // CSV Export
     exportCsvBtn.addEventListener('click', () => {
@@ -1043,6 +1505,7 @@
       renderStats();
       renderBooks();
       renderHistory();
+      renderActivityCalendar();
     }
 
     // Initialize App & Firebase Auth / Firestore
@@ -1051,83 +1514,77 @@
     entries = loadLocalEntries();
     renderAll();
 
-    if (!isFirebaseConfigured) {
-      setupBanner.classList.remove('hidden');
-      updateConnectionBadge();
-    } else {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = initializeFirestore(app, {
-        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
-      });
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+    });
 
-      googleSignInBtn.classList.remove('hidden');
-      googleSignInBtn.classList.add('inline-flex');
+    googleSignInBtn.classList.remove('hidden');
+    googleSignInBtn.classList.add('inline-flex');
 
-      getRedirectResult(auth).catch(() => {});
+    getRedirectResult(auth).catch(() => {});
 
-      googleSignInBtn.addEventListener('click', async () => {
-        const provider = new GoogleAuthProvider();
-        try {
-          await signInWithPopup(auth, provider);
-        } catch (err) {
-          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            await signInWithRedirect(auth, provider);
-          } else {
-            alert('Sign-in error: ' + (err.message || err.code));
-          }
-        }
-      });
-
-      signOutBtn.addEventListener('click', async () => {
-        await signOut(auth);
-      });
-
-      onAuthStateChanged(auth, async (user) => {
-        currentUser = user;
-        if (unsubscribeSnapshot) {
-          unsubscribeSnapshot();
-          unsubscribeSnapshot = null;
-        }
-
-        if (user) {
-          googleSignInBtn.classList.add('hidden');
-          googleSignInBtn.classList.remove('inline-flex');
-          userProfileChip.classList.remove('hidden');
-          userProfileChip.classList.add('inline-flex');
-          userEmailLabel.textContent = user.email || user.displayName || 'Signed In';
-
-          // Migrate any local-only entries into user's cloud collection
-          const localOnly = loadLocalEntries().filter(item => String(item.id).startsWith('local_'));
-          if (localOnly.length > 0) {
-            const colRef = collection(db, 'users', user.uid, 'reading_logs');
-            for (const item of localOnly) {
-              const { id, ...cleanData } = item;
-              await addDoc(colRef, {
-                ...cleanData,
-                serverCreatedAt: serverTimestamp()
-              });
-            }
-          }
-
-          const colRef = collection(db, 'users', user.uid, 'reading_logs');
-          unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
-            entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            saveLocalEntries(entries);
-            renderAll();
-            updateConnectionBadge();
-          });
+    googleSignInBtn.addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+          await signInWithRedirect(auth, provider);
         } else {
-          userProfileChip.classList.add('hidden');
-          userProfileChip.classList.remove('inline-flex');
-          googleSignInBtn.classList.remove('hidden');
-          googleSignInBtn.classList.add('inline-flex');
-          entries = loadLocalEntries();
-          renderAll();
+          alert('Sign-in error: ' + (err.message || err.code));
         }
-        updateConnectionBadge();
-      });
-    }
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (user) {
+        googleSignInBtn.classList.add('hidden');
+        googleSignInBtn.classList.remove('inline-flex');
+        userProfileChip.classList.remove('hidden');
+        userProfileChip.classList.add('inline-flex');
+        userEmailLabel.textContent = user.email || user.displayName || 'Signed In';
+
+        const localOnly = loadLocalEntries().filter(item => String(item.id).startsWith('local_'));
+        if (localOnly.length > 0) {
+          const colRef = collection(db, 'users', user.uid, 'reading_logs');
+          for (const item of localOnly) {
+            const { id, ...cleanData } = item;
+            await addDoc(colRef, {
+              ...cleanData,
+              serverCreatedAt: serverTimestamp()
+            });
+          }
+        }
+
+        const colRef = collection(db, 'users', user.uid, 'reading_logs');
+        unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+          entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocalEntries(entries);
+          renderAll();
+          updateConnectionBadge();
+        });
+      } else {
+        userProfileChip.classList.add('hidden');
+        userProfileChip.classList.remove('inline-flex');
+        googleSignInBtn.classList.remove('hidden');
+        googleSignInBtn.classList.add('inline-flex');
+        entries = loadLocalEntries();
+        renderAll();
+      }
+      updateConnectionBadge();
+    });
   </script>
 </body>
 </html>
