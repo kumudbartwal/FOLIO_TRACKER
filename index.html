@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#141210" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -45,6 +45,18 @@
     }
     input::placeholder {
       color: #7D7267;
+    }
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Hide scrollbar cleanly on horizontal folder strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     /* Eye-friendly low-glare warm heatmap tones for dark mode */
@@ -90,22 +102,22 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#141210] text-[#F3EDE4]">
 
-  <!-- Header -->
+  <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-[#141210]/95 backdrop-blur border-b border-[#322C26]">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#2E2620] border border-[#423A32] text-[#F3EDE4] flex items-center justify-center font-editorial text-xl font-bold shadow-sm">
+        <div class="w-8 h-8 rounded-xl bg-[#2E2620] border border-[#423A32] text-[#F3EDE4] flex items-center justify-center font-editorial text-lg font-bold shadow-sm">
           F
         </div>
         <div>
-          <h1 class="font-editorial text-2xl font-bold leading-none tracking-tight text-[#F3EDE4]">Folio</h1>
-          <p class="text-[11px] text-[#A89D91] mt-0.5">Daily Reading Log &amp; Progress</p>
+          <h1 class="font-editorial text-xl font-bold leading-none tracking-tight text-[#F3EDE4]">Folio</h1>
+          <p class="text-[10px] text-[#A89D91] mt-0.5">Daily Reading Log</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Connection & Sync Status Badge -->
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="syncStatusText">Checking sync...</span>
         </span>
@@ -115,12 +127,12 @@
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M21.35 11.1H12v2.98h5.35c-.23 1.38-1.66 4.05-5.35 4.05-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 3.68 14.55 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.18-1.12z"/>
           </svg>
-          <span>Sign in with Google</span>
+          <span>Sign in</span>
         </button>
 
-        <div id="userProfileChip" class="hidden items-center gap-2 bg-[#1F1B18] border border-[#322C26] rounded-full pl-2.5 pr-1.5 py-1">
-          <span id="userEmailLabel" class="text-xs text-[#F3EDE4] font-medium max-w-[140px] truncate"></span>
-          <button id="signOutBtn" type="button" class="text-[11px] px-2 py-0.5 rounded-full bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E] font-medium transition">
+        <div id="userProfileChip" class="hidden items-center gap-1.5 bg-[#1F1B18] border border-[#322C26] rounded-full pl-2.5 pr-1.5 py-1">
+          <span id="userEmailLabel" class="text-[11px] text-[#F3EDE4] font-medium max-w-[115px] sm:max-w-[160px] truncate"></span>
+          <button id="signOutBtn" type="button" class="text-[10px] px-2 py-0.5 rounded-full bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E] font-medium transition">
             Sign out
           </button>
         </div>
@@ -128,270 +140,480 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+  <!-- Main Tabbed Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28">
 
-    <!-- 5 Dashboard Summary Cards -->
-    <section aria-label="Reading Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
-        <p id="statToday" class="font-editorial text-3xl font-bold text-[#D99563] mt-1">0</p>
-        <p id="statTodayDate" class="text-[11px] text-[#A89D91] mt-0.5">Today</p>
-      </div>
+    <!-- =================================================================== -->
+    <!-- VIEW 1: TODAY (Stats + Entry Form + Active Currently Reading Strip) -->
+    <!-- =================================================================== -->
+    <div id="view-today" class="tab-view space-y-5">
 
-      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
-        <p id="statWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
-        <p class="text-[11px] text-[#A89D91] mt-0.5">Mon – Sun pages</p>
-      </div>
-
-      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
-        <p id="statMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
-        <p id="statMonthName" class="text-[11px] text-[#A89D91] mt-0.5">Current month</p>
-      </div>
-
-      <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Books Tracked</p>
-        <p id="statBooks" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-1">0</p>
-        <p class="text-[11px] text-[#A89D91] mt-0.5">Active &amp; finished</p>
-      </div>
-
-      <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
-        <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#7BC295] mt-1">0</p>
-        <p class="text-[11px] text-[#A89D91] mt-0.5">Books finished</p>
-      </div>
-    </section>
-
-    <!-- Reading Entry Form -->
-    <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#F3EDE4]">Log Reading Session</h2>
-          <p class="text-xs text-[#A89D91]">Record today's pages and your overall progress in the book.</p>
-        </div>
-        <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E]">
-          Cancel Edit
-        </button>
-      </div>
-
-      <form id="readingForm" class="space-y-4" novalidate>
-        <input type="hidden" id="editEntryId" value="" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <!-- Date -->
-          <div>
-            <label for="entryDate" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Date</label>
-            <input id="entryDate" type="date" required
-              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
-          </div>
-
-          <!-- Book Title -->
-          <div class="sm:col-span-2">
-            <div class="flex items-center justify-between mb-1">
-              <label for="bookTitle" class="block text-xs font-semibold text-[#F3EDE4]">Book Title</label>
-              <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]"></span>
-            </div>
-            <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
-              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
-            <datalist id="bookSuggestions"></datalist>
-          </div>
+      <!-- 5 Dashboard Summary Cards -->
+      <section aria-label="Reading Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
+          <p id="statToday" class="font-editorial text-3xl font-bold text-[#D99563] mt-0.5">0</p>
+          <p id="statTodayDate" class="text-[11px] text-[#A89D91]">Today</p>
         </div>
 
-        <!-- Auto-sync Toggle Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5">
-          <div class="flex items-center gap-2.5">
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="autoSyncToggle" class="sr-only peer" checked />
-              <div class="w-9 h-5 bg-[#4A423A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#965D36]"></div>
-            </label>
-            <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync page fields</span>
-            <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
-          </div>
-          <p id="syncModeHelp" class="text-[11px] text-[#A89D91]">
-            Typing either field automatically calculates the other.
-          </p>
+        <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+          <p id="statWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
+          <p class="text-[11px] text-[#A89D91]">Mon – Sun</p>
         </div>
 
-        <!-- Pages Inputs -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label for="pagesToday" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Today</label>
-            <input id="pagesToday" type="number" min="0" step="1" placeholder="e.g., 25" required
-              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
-          </div>
-
-          <div>
-            <label for="pagesUpToNow" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Up To Now</label>
-            <input id="pagesUpToNow" type="number" min="0" step="1" placeholder="e.g., 145" required
-              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
-          </div>
-
-          <div>
-            <label for="totalPages" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Total Pages in Book</label>
-            <input id="totalPages" type="number" min="1" step="1" placeholder="e.g., 350" required
-              class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3.5 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
-          </div>
+        <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+          <p id="statMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
+          <p id="statMonthName" class="text-[11px] text-[#A89D91]">Current month</p>
         </div>
 
-        <!-- Error & Live Preview Row -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-          <div class="space-y-1">
-            <p id="formError" class="hidden text-xs font-medium text-red-300 bg-red-500/15 border border-red-500/35 rounded-lg px-3 py-1.5"></p>
-            <p id="livePreview" class="text-xs text-[#A89D91]">Enter pages above to preview session progress.</p>
-          </div>
+        <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Books Tracked</p>
+          <p id="statBooks" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
+          <p class="text-[11px] text-[#A89D91]">Active &amp; done</p>
+        </div>
 
-          <button id="submitBtn" type="submit"
-            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-sm font-semibold shadow-sm transition cursor-pointer">
-            Save Reading Entry
+        <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
+          <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#7BC295] mt-0.5">0</p>
+          <p class="text-[11px] text-[#A89D91]">Finished books</p>
+        </div>
+      </section>
+
+      <!-- Reading Entry Form -->
+      <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#F3EDE4]">Log Reading Session</h2>
+            <p class="text-xs text-[#A89D91]">Record today's pages, overall progress, and folder.</p>
+          </div>
+          <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E]">
+            Cancel Edit
           </button>
         </div>
-      </form>
-    </section>
 
-    <!-- Book Progress Overview -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Book Progress</h2>
-          <p class="text-xs text-[#A89D91]">Quickly update your current page or log a new session for any book.</p>
+        <form id="readingForm" class="space-y-3.5" novalidate>
+          <input type="hidden" id="editEntryId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <!-- Date -->
+            <div>
+              <label for="entryDate" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Date</label>
+              <input id="entryDate" type="date" required
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
+            </div>
+
+            <!-- Book Title -->
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between mb-1 gap-2">
+                <label for="bookTitle" class="block text-xs font-semibold text-[#F3EDE4]">Book Title</label>
+                <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B] truncate"></span>
+              </div>
+              <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
+              <datalist id="bookSuggestions"></datalist>
+            </div>
+          </div>
+
+          <!-- Folder / Category Selector -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="bookFolderSelect" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Folder / Category</label>
+              <select id="bookFolderSelect"
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]">
+              </select>
+            </div>
+
+            <!-- Inline Quick New Folder Input (shown if "+ Create new folder..." selected) -->
+            <div id="inlineNewFolderWrap" class="hidden">
+              <label for="inlineNewFolderName" class="block text-xs font-semibold text-[#E0A77B] mb-1">New Folder Name</label>
+              <div class="flex gap-2">
+                <input id="inlineNewFolderName" type="text" maxlength="32" placeholder="e.g., Biographies"
+                  class="flex-1 rounded-xl border border-[#5A483A] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+                <button id="inlineCreateFolderBtn" type="button"
+                  class="px-3 py-2 rounded-xl bg-[#2E2823] hover:bg-[#3D352E] border border-[#4A4037] text-xs font-semibold text-[#F3EDE4]">
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Auto-sync Toggle Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="autoSyncToggle" class="sr-only peer" checked />
+                <div class="w-9 h-5 bg-[#4A423A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#965D36]"></div>
+              </label>
+              <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync page fields</span>
+              <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
+            </div>
+            <p id="syncModeHelp" class="text-[11px] text-[#A89D91]">
+              Typing either field calculates the other.
+            </p>
+          </div>
+
+          <!-- Pages Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="pagesToday" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Today</label>
+              <input id="pagesToday" type="number" min="0" step="1" placeholder="e.g., 25" required
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
+            </div>
+
+            <div>
+              <label for="pagesUpToNow" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Up To Now</label>
+              <input id="pagesUpToNow" type="number" min="0" step="1" placeholder="e.g., 145" required
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
+            </div>
+
+            <div>
+              <label for="totalPages" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Total Pages in Book</label>
+              <input id="totalPages" type="number" min="1" step="1" placeholder="e.g., 350" required
+                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
+            </div>
+          </div>
+
+          <!-- Error & Live Preview Row -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <div class="space-y-1">
+              <p id="formError" class="hidden text-xs font-medium text-red-300 bg-red-500/15 border border-red-500/35 rounded-lg px-3 py-1.5"></p>
+              <p id="livePreview" class="text-xs text-[#A89D91]">Enter pages above to preview session progress.</p>
+            </div>
+
+            <button id="submitBtn" type="submit"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-sm font-semibold shadow-sm transition cursor-pointer">
+              Save Reading Entry
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Compact Currently Reading Strip on Today Tab -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Currently Reading</h2>
+            <p class="text-xs text-[#A89D91]">Active books only — finished books move to Folders &rarr; Completed.</p>
+          </div>
+          <button type="button" data-jump-tab="folders" class="text-xs font-semibold text-[#D99563] hover:underline shrink-0">
+            All Folders &rarr;
+          </button>
         </div>
-      </div>
 
-      <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      <div id="booksEmptyState" class="bg-[#1F1B18] border border-dashed border-[#423A32] rounded-2xl p-8 text-center">
-        <p class="font-editorial text-lg font-semibold text-[#F3EDE4]">No books tracked yet</p>
-        <p class="text-xs text-[#A89D91] mt-1">Log your first reading session above to see per-book progress bars here.</p>
-      </div>
-    </section>
+        <div id="todayActiveBooksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        <div id="todayActiveEmpty" class="hidden bg-[#1F1B18] border border-dashed border-[#423A32] rounded-2xl p-6 text-center">
+          <p class="font-editorial text-base font-semibold text-[#F3EDE4]">No active books right now</p>
+          <p class="text-xs text-[#A89D91] mt-1">Log a session above to start tracking a book, or browse finished titles in Folders.</p>
+        </div>
+      </section>
+    </div>
 
-    <!-- Reading Log History -->
-    <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Log History</h2>
-          <p id="historyCountLabel" class="text-xs text-[#A89D91]">0 entries logged</p>
+    <!-- =================================================================== -->
+    <!-- VIEW 2: FOLDERS & LIBRARY (Folders + Active / Completed Shelf)      -->
+    <!-- =================================================================== -->
+    <div id="view-folders" class="tab-view hidden space-y-5">
+
+      <!-- Folder Shelf Card -->
+      <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Book Folders</h2>
+            <p class="text-xs text-[#A89D91]">Organize your library by genre, topic, or custom shelf.</p>
+          </div>
+          <button id="toggleCreateFolderBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-xs font-semibold transition">
+            <span>+ New Folder</span>
+          </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="searchInput" type="search" placeholder="Search book..."
-            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+        <!-- Create Folder Inline Drawer -->
+        <div id="createFolderDrawer" class="hidden bg-[#181512] border border-[#3A322B] rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="newFolderNameInput" type="text" maxlength="32" placeholder="Folder name (e.g., Classics, History, Science)"
+              class="flex-1 rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+            <div class="flex items-center gap-2">
+              <button id="saveNewFolderBtn" type="button"
+                class="px-4 py-2 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-xs font-semibold transition">
+                Create
+              </button>
+              <button id="cancelNewFolderBtn" type="button"
+                class="px-3 py-2 rounded-xl bg-[#2E2823] hover:bg-[#3D352E] text-xs font-medium text-[#D6CFC7]">
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] text-[#A89D91]">Folder tone:</span>
+            <div id="folderColorPicker" class="flex items-center gap-2"></div>
+          </div>
+          <p id="folderFormError" class="hidden text-xs text-red-300"></p>
+        </div>
+
+        <!-- Folder Tiles Grid -->
+        <div id="foldersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+
+        <!-- Selected Folder Action Bar (Rename custom folder) -->
+        <div id="selectedFolderBar" class="hidden flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-xs">
+          <span id="selectedFolderSummary" class="text-[#C9BDB0]"></span>
+          <div id="renameFolderControls" class="flex items-center gap-2">
+            <button id="startRenameFolderBtn" type="button" class="text-xs font-semibold text-[#D99563] hover:underline">
+              Rename folder
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Rename Drawer -->
+        <div id="renameFolderDrawer" class="hidden bg-[#181512] border border-[#3A322B] rounded-xl p-3 flex flex-wrap items-center gap-2">
+          <input id="renameFolderInput" type="text" maxlength="32"
+            class="flex-1 min-w-[160px] rounded-lg border border-[#423A32] bg-[#292420] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+          <button id="confirmRenameFolderBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#965D36] text-[#FAF4EC] text-xs font-semibold">Save</button>
+          <button id="cancelRenameFolderBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#2E2823] text-xs text-[#D6CFC7]">Cancel</button>
+        </div>
+      </section>
+
+      <!-- Active / Completed Library Section -->
+      <section class="space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Active vs Completed Segmented Switch -->
+          <div role="tablist" aria-label="Book completion filter" class="inline-flex rounded-xl bg-[#1F1B18] border border-[#322C26] p-1 self-start">
+            <button id="shelfTabActive" type="button" data-shelf="active"
+              class="shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+              Active (0)
+            </button>
+            <button id="shelfTabCompleted" type="button" data-shelf="completed"
+              class="shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
+              Completed (0)
+            </button>
+          </div>
+
+          <!-- Search Books Inside Current Folder/Shelf -->
+          <input id="bookSearchInput" type="search" placeholder="Search books in shelf..."
+            class="w-full sm:w-56 rounded-xl border border-[#423A32] bg-[#1F1B18] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+        </div>
+
+        <!-- Book Cards / Compact Completed Rows -->
+        <div id="libraryBooksContainer"></div>
+
+        <!-- Pagination Button for Large Shelves (e.g. 50+ completed books) -->
+        <div id="libraryLoadMoreWrap" class="hidden flex items-center justify-center gap-3 pt-1">
+          <button id="libraryLoadMoreBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-semibold text-[#F3EDE4] transition">
+            Show more books
+          </button>
+        </div>
+
+        <div id="libraryEmptyState" class="hidden bg-[#1F1B18] border border-dashed border-[#423A32] rounded-2xl p-8 text-center">
+          <p id="libraryEmptyTitle" class="font-editorial text-lg font-semibold text-[#F3EDE4]">No books here yet</p>
+          <p id="libraryEmptySub" class="text-xs text-[#A89D91] mt-1">Try switching folders or log a new reading session in the Today tab.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: HISTORY (10-Entry Limit + Show More + Search + Export CSV)  -->
+    <!-- =================================================================== -->
+    <div id="view-history" class="tab-view hidden space-y-4">
+      <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Log History</h2>
+            <p id="historyCountLabel" class="text-xs text-[#A89D91]">0 entries logged</p>
+          </div>
+
+          <button id="exportCsvBtn" type="button"
+            class="self-start sm:self-auto px-3.5 py-1.5 rounded-xl border border-[#423A32] bg-[#292420] hover:bg-[#3D352E] text-xs font-semibold text-[#F3EDE4] transition">
+            Export CSV
+          </button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="searchInput" type="search" placeholder="Search book or folder..."
+            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+
+          <select id="historyFolderFilter"
+            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]">
+          </select>
 
           <select id="sortSelect"
-            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]">
+            class="rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]">
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
             <option value="today-desc">Most Pages Today</option>
             <option value="progress-desc">Highest Progress %</option>
           </select>
+        </div>
 
-          <button id="exportCsvBtn" type="button"
-            class="px-3 py-1.5 rounded-xl border border-[#423A32] bg-[#292420] hover:bg-[#3D352E] text-xs font-semibold text-[#F3EDE4] transition">
-            Export CSV
+        <!-- Desktop Table -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
+                <th class="py-2.5 px-3">Date</th>
+                <th class="py-2.5 px-3">Book &amp; Folder</th>
+                <th class="py-2.5 px-3 text-right">Today</th>
+                <th class="py-2.5 px-3 text-right">Up To Now</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+                <th class="py-2.5 px-3 text-right">Progress</th>
+                <th class="py-2.5 px-3 text-right">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-[#2C2621] text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="historyMobileList" class="md:hidden space-y-2.5"></div>
+
+        <!-- Compact 10-Entry Limit Pagination Controls -->
+        <div id="historyPaginationWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
+          <span id="historyShowingLabel" class="text-[11px] text-[#A89D91]">Showing 10 of 0</span>
+          <div class="flex items-center gap-2">
+            <button id="historyShowLessBtn" type="button"
+              class="hidden px-3 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-medium text-[#C9BDB0] transition">
+              Show 10
+            </button>
+            <button id="historyShowMoreBtn" type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-[#2E2823] hover:bg-[#3D352E] border border-[#453C34] text-xs font-semibold text-[#F3EDE4] transition">
+              Show 10 more
+            </button>
+          </div>
+        </div>
+
+        <div id="historyEmptyState" class="py-8 text-center">
+          <p class="text-sm font-medium text-[#A89D91]">No matching reading entries found.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: CALENDAR & INSIGHTS (Days / Months / Years + Folder Stats)  -->
+    <!-- =================================================================== -->
+    <div id="view-calendar" class="tab-view hidden space-y-5">
+
+      <!-- Reading Activity Calendar & Period Comparison -->
+      <section aria-label="Reading Activity Calendar" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Activity</h2>
+            <p class="text-xs text-[#A89D91]">Shading deepens with pages read — slide across Days, Months, or Years.</p>
+          </div>
+
+          <!-- Compact View Mode Switcher -->
+          <div role="tablist" aria-label="Activity granularity" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1 self-start sm:self-auto">
+            <button type="button" data-cal-mode="days" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Days</button>
+            <button type="button" data-cal-mode="months" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Months</button>
+            <button type="button" data-cal-mode="years" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Years</button>
+          </div>
+        </div>
+
+        <!-- Navigation & Compact Slider Control Bar -->
+        <div id="calControlsBar" class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <button id="calPrevBtn" type="button" aria-label="Previous period"
+              class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
+              &lsaquo;
+            </button>
+
+            <div class="text-center">
+              <p id="calPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">December 2026</p>
+              <p id="calPeriodSubtitle" class="text-[11px] text-[#A89D91]">0 pages logged</p>
+            </div>
+
+            <button id="calNextBtn" type="button" aria-label="Next period"
+              class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
+              &rsaquo;
+            </button>
+          </div>
+
+          <!-- Compact Scrubber Slider -->
+          <div id="calSliderWrap" class="space-y-1">
+            <input id="calSlider" type="range" min="0" max="11" value="11" class="folio-slider" aria-label="Slide across time periods" />
+            <div class="flex items-center justify-between text-[10px] text-[#8E8377] font-medium px-0.5">
+              <span id="calSliderMinLabel">Jan</span>
+              <span id="calSliderMidLabel" class="text-[#B8AA9B]">Slide to browse</span>
+              <span id="calSliderMaxLabel">Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Calendar / Comparison Grid -->
+        <div id="calGridContainer"></div>
+
+        <!-- Compact Selected Tile Detail Strip -->
+        <div id="calDetailStrip" class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5 text-xs">
+          <span id="calDetailText" class="text-[#C9BDB0]">Tap any day, month, or year tile above to inspect exact page counts.</span>
+          <button id="calDrillBtn" type="button" class="hidden text-xs font-semibold text-[#D99563] hover:underline">
+            Open &rarr;
           </button>
         </div>
-      </div>
 
-      <!-- Desktop Table -->
-      <div class="hidden md:block overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
-              <th class="py-2.5 px-3">Date</th>
-              <th class="py-2.5 px-3">Book</th>
-              <th class="py-2.5 px-3 text-right">Today</th>
-              <th class="py-2.5 px-3 text-right">Up To Now</th>
-              <th class="py-2.5 px-3 text-right">Total</th>
-              <th class="py-2.5 px-3 text-right">Progress</th>
-              <th class="py-2.5 px-3 text-right">Edit</th>
-            </tr>
-          </thead>
-          <tbody id="historyTableBody" class="divide-y divide-[#2C2621] text-sm"></tbody>
-        </table>
-      </div>
+        <!-- Eye-Friendly Color Intensity Legend -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#8E8377]">
+          <span id="calScaleNote">Intensity scales to your reading volume.</span>
+          <div class="flex items-center gap-1.5">
+            <span>Less</span>
+            <span class="w-3.5 h-3.5 rounded heat-0 border inline-block" title="0 pages"></span>
+            <span class="w-3.5 h-3.5 rounded heat-1 border inline-block" title="Light"></span>
+            <span class="w-3.5 h-3.5 rounded heat-2 border inline-block" title="Moderate"></span>
+            <span class="w-3.5 h-3.5 rounded heat-3 border inline-block" title="Strong"></span>
+            <span class="w-3.5 h-3.5 rounded heat-4 border inline-block" title="Peak"></span>
+            <span>More</span>
+          </div>
+        </div>
+      </section>
 
-      <!-- Mobile Cards -->
-      <div id="historyMobileList" class="md:hidden space-y-2.5"></div>
-
-      <div id="historyEmptyState" class="py-8 text-center">
-        <p class="text-sm font-medium text-[#A89D91]">No matching reading entries found.</p>
-      </div>
-    </section>
-
-    <!-- Reading Activity Calendar & Period Comparison -->
-    <section aria-label="Reading Activity Calendar" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-5 shadow-sm space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Reading Breakdown by Folder -->
+      <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
         <div>
-          <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Activity Calendar</h2>
-          <p class="text-xs text-[#A89D91]">Shading deepens with pages read — switch between Days, Months, and Years.</p>
+          <h2 class="font-editorial text-lg font-bold text-[#F3EDE4]">Pages by Folder</h2>
+          <p class="text-xs text-[#A89D91]">See how your reading volume distributes across your categories.</p>
         </div>
-
-        <!-- Compact View Mode Switcher -->
-        <div role="tablist" aria-label="Activity granularity" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1 self-start sm:self-auto">
-          <button type="button" data-cal-mode="days" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Days</button>
-          <button type="button" data-cal-mode="months" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Months</button>
-          <button type="button" data-cal-mode="years" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Years</button>
-        </div>
-      </div>
-
-      <!-- Navigation & Compact Slider Control Bar -->
-      <div id="calControlsBar" class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <button id="calPrevBtn" type="button" aria-label="Previous period"
-            class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
-            &lsaquo;
-          </button>
-
-          <div class="text-center">
-            <p id="calPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">December 2026</p>
-            <p id="calPeriodSubtitle" class="text-[11px] text-[#A89D91]">0 pages logged</p>
-          </div>
-
-          <button id="calNextBtn" type="button" aria-label="Next period"
-            class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition">
-            &rsaquo;
-          </button>
-        </div>
-
-        <!-- Compact Scrubber Slider -->
-        <div id="calSliderWrap" class="space-y-1">
-          <input id="calSlider" type="range" min="0" max="11" value="11" class="folio-slider" aria-label="Slide across time periods" />
-          <div class="flex items-center justify-between text-[10px] text-[#8E8377] font-medium px-0.5">
-            <span id="calSliderMinLabel">Jan</span>
-            <span id="calSliderMidLabel" class="text-[#B8AA9B]">Slide to browse</span>
-            <span id="calSliderMaxLabel">Dec</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Dynamic Calendar / Comparison Grid -->
-      <div id="calGridContainer"></div>
-
-      <!-- Compact Selected Tile Detail Strip -->
-      <div id="calDetailStrip" class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5 text-xs">
-        <span id="calDetailText" class="text-[#C9BDB0]">Tap any day, month, or year tile above to inspect exact page counts.</span>
-        <button id="calDrillBtn" type="button" class="hidden text-xs font-semibold text-[#D99563] hover:underline">
-          Open &rarr;
-        </button>
-      </div>
-
-      <!-- Eye-Friendly Color Intensity Legend -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#8E8377]">
-        <span id="calScaleNote">Intensity scales to your reading volume.</span>
-        <div class="flex items-center gap-1.5">
-          <span>Less</span>
-          <span class="w-3.5 h-3.5 rounded heat-0 border inline-block" title="0 pages"></span>
-          <span class="w-3.5 h-3.5 rounded heat-1 border inline-block" title="Light"></span>
-          <span class="w-3.5 h-3.5 rounded heat-2 border inline-block" title="Moderate"></span>
-          <span class="w-3.5 h-3.5 rounded heat-3 border inline-block" title="Strong"></span>
-          <span class="w-3.5 h-3.5 rounded heat-4 border inline-block" title="Peak"></span>
-          <span>More</span>
-        </div>
-      </div>
-    </section>
+        <div id="folderBreakdownList" class="space-y-2.5"></div>
+        <p id="folderBreakdownEmpty" class="hidden text-xs text-[#8E8377] py-2">Log sessions to see your folder breakdown here.</p>
+      </section>
+    </div>
 
   </main>
+
+  <!-- Subtle Action Toast -->
+  <div id="statusToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#2E2722] border border-[#4A3F36] text-[#F3EDE4] px-4 py-2 rounded-full shadow-lg text-xs font-medium whitespace-nowrap"></div>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav aria-label="Main navigation" class="fixed bottom-0 inset-x-0 z-40 bg-[#191613]/95 backdrop-blur-md border-t border-[#322C26] safe-bottom">
+    <div class="max-w-lg mx-auto px-2 pt-1.5 grid grid-cols-4 gap-1">
+      <button type="button" data-tab="today" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Today</span>
+      </button>
+
+      <button type="button" data-tab="folders" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Folders</span>
+      </button>
+
+      <button type="button" data-tab="history" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">History</span>
+      </button>
+
+      <button type="button" data-tab="calendar" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/>
+        </svg>
+        <span class="text-[10px] font-semibold mt-0.5">Calendar</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Service Worker Registration -->
   <script>
@@ -421,6 +643,7 @@
       collection,
       doc,
       addDoc,
+      setDoc,
       updateDoc,
       onSnapshot,
       serverTimestamp
@@ -437,24 +660,56 @@
     };
 
     const LOCAL_STORAGE_KEY = 'folio_reading_entries_v2';
+    const LOCAL_META_KEY = 'folio_meta_v1';
+    const META_DOC_ID = '__folio_meta__';
+
     const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-    // State
+    // Muted eye-friendly accent tones for dark mode folders
+    const FOLDER_COLORS = [
+      { label: 'Terracotta', hex: '#B57249' },
+      { label: 'Sage', hex: '#5C8F6E' },
+      { label: 'Slate', hex: '#6482A3' },
+      { label: 'Plum', hex: '#8E6C99' },
+      { label: 'Ochre', hex: '#B38E4A' },
+      { label: 'Rosewood', hex: '#A86B74' }
+    ];
+
+    const DEFAULT_FOLDERS = [
+      { id: 'f_fiction', name: 'Fiction', color: '#B57249' },
+      { id: 'f_nonfiction', name: 'Non-Fiction', color: '#5C8F6E' },
+      { id: 'f_history', name: 'History', color: '#6482A3' },
+      { id: 'f_philosophy', name: 'Philosophy', color: '#8E6C99' },
+      { id: 'f_classics', name: 'Classics', color: '#B38E4A' }
+    ];
+
+    // Core App State
     let entries = [];
+    let folders = [...DEFAULT_FOLDERS];
+    let bookCategories = {}; // bookKey (lowercase title) -> folderId
     let currentUser = null;
     let unsubscribeSnapshot = null;
+    let toastTimer = null;
+
+    // UI Navigation & Filter State
+    let activeTab = 'today';         // 'today' | 'folders' | 'history' | 'calendar'
+    let selectedFolderId = 'all';    // 'all' | 'uncategorized' | folder.id
+    let activeShelf = 'active';      // 'active' | 'completed'
+    let libraryVisibleLimit = 20;
+    let historyVisibleLimit = 10;
+    let selectedNewFolderColor = FOLDER_COLORS[0].hex;
 
     // Calendar View State
     const initNow = new Date();
     let calMode = 'days'; // 'days' | 'months' | 'years'
     let calYear = initNow.getFullYear();
-    let calMonth = initNow.getMonth(); // 0..11
-    let calSelectedKey = ''; // 'YYYY-MM-DD' | 'YYYY-MM' | 'YYYY'
+    let calMonth = initNow.getMonth();
+    let calSelectedKey = '';
     let calYearWindowStart = initNow.getFullYear() - 5;
 
-    // DOM Elements
+    // DOM Elements — Header & Nav
     const syncStatusBadge = document.getElementById('syncStatusBadge');
     const syncDot = document.getElementById('syncDot');
     const syncStatusText = document.getElementById('syncStatusText');
@@ -462,7 +717,11 @@
     const userProfileChip = document.getElementById('userProfileChip');
     const userEmailLabel = document.getElementById('userEmailLabel');
     const signOutBtn = document.getElementById('signOutBtn');
+    const statusToast = document.getElementById('statusToast');
+    const bottomNavBtns = document.querySelectorAll('.bottom-nav-btn');
+    const tabViews = document.querySelectorAll('.tab-view');
 
+    // DOM Elements — Today & Form
     const statToday = document.getElementById('statToday');
     const statTodayDate = document.getElementById('statTodayDate');
     const statWeek = document.getElementById('statWeek');
@@ -479,6 +738,10 @@
     const bookTitle = document.getElementById('bookTitle');
     const bookSuggestions = document.getElementById('bookSuggestions');
     const previousProgressHint = document.getElementById('previousProgressHint');
+    const bookFolderSelect = document.getElementById('bookFolderSelect');
+    const inlineNewFolderWrap = document.getElementById('inlineNewFolderWrap');
+    const inlineNewFolderName = document.getElementById('inlineNewFolderName');
+    const inlineCreateFolderBtn = document.getElementById('inlineCreateFolderBtn');
     const autoSyncToggle = document.getElementById('autoSyncToggle');
     const syncModeBadge = document.getElementById('syncModeBadge');
     const syncModeHelp = document.getElementById('syncModeHelp');
@@ -488,18 +751,53 @@
     const formError = document.getElementById('formError');
     const livePreview = document.getElementById('livePreview');
     const submitBtn = document.getElementById('submitBtn');
+    const todayActiveBooksGrid = document.getElementById('todayActiveBooksGrid');
+    const todayActiveEmpty = document.getElementById('todayActiveEmpty');
 
-    const booksGrid = document.getElementById('booksGrid');
-    const booksEmptyState = document.getElementById('booksEmptyState');
+    // DOM Elements — Folders & Library
+    const toggleCreateFolderBtn = document.getElementById('toggleCreateFolderBtn');
+    const createFolderDrawer = document.getElementById('createFolderDrawer');
+    const newFolderNameInput = document.getElementById('newFolderNameInput');
+    const saveNewFolderBtn = document.getElementById('saveNewFolderBtn');
+    const cancelNewFolderBtn = document.getElementById('cancelNewFolderBtn');
+    const folderColorPicker = document.getElementById('folderColorPicker');
+    const folderFormError = document.getElementById('folderFormError');
+    const foldersGrid = document.getElementById('foldersGrid');
+    const selectedFolderBar = document.getElementById('selectedFolderBar');
+    const selectedFolderSummary = document.getElementById('selectedFolderSummary');
+    const renameFolderControls = document.getElementById('renameFolderControls');
+    const startRenameFolderBtn = document.getElementById('startRenameFolderBtn');
+    const renameFolderDrawer = document.getElementById('renameFolderDrawer');
+    const renameFolderInput = document.getElementById('renameFolderInput');
+    const confirmRenameFolderBtn = document.getElementById('confirmRenameFolderBtn');
+    const cancelRenameFolderBtn = document.getElementById('cancelRenameFolderBtn');
+
+    const shelfTabActive = document.getElementById('shelfTabActive');
+    const shelfTabCompleted = document.getElementById('shelfTabCompleted');
+    const shelfTabBtns = document.querySelectorAll('.shelf-tab-btn');
+    const bookSearchInput = document.getElementById('bookSearchInput');
+    const libraryBooksContainer = document.getElementById('libraryBooksContainer');
+    const libraryLoadMoreWrap = document.getElementById('libraryLoadMoreWrap');
+    const libraryLoadMoreBtn = document.getElementById('libraryLoadMoreBtn');
+    const libraryEmptyState = document.getElementById('libraryEmptyState');
+    const libraryEmptyTitle = document.getElementById('libraryEmptyTitle');
+    const libraryEmptySub = document.getElementById('libraryEmptySub');
+
+    // DOM Elements — History
     const historyCountLabel = document.getElementById('historyCountLabel');
     const searchInput = document.getElementById('searchInput');
+    const historyFolderFilter = document.getElementById('historyFolderFilter');
     const sortSelect = document.getElementById('sortSelect');
     const exportCsvBtn = document.getElementById('exportCsvBtn');
     const historyTableBody = document.getElementById('historyTableBody');
     const historyMobileList = document.getElementById('historyMobileList');
+    const historyPaginationWrap = document.getElementById('historyPaginationWrap');
+    const historyShowingLabel = document.getElementById('historyShowingLabel');
+    const historyShowLessBtn = document.getElementById('historyShowLessBtn');
+    const historyShowMoreBtn = document.getElementById('historyShowMoreBtn');
     const historyEmptyState = document.getElementById('historyEmptyState');
 
-    // Calendar DOM Elements
+    // DOM Elements — Calendar & Breakdown
     const calModeBtns = document.querySelectorAll('.cal-mode-btn');
     const calPrevBtn = document.getElementById('calPrevBtn');
     const calNextBtn = document.getElementById('calNextBtn');
@@ -514,6 +812,43 @@
     const calDetailText = document.getElementById('calDetailText');
     const calDrillBtn = document.getElementById('calDrillBtn');
     const calScaleNote = document.getElementById('calScaleNote');
+    const folderBreakdownList = document.getElementById('folderBreakdownList');
+    const folderBreakdownEmpty = document.getElementById('folderBreakdownEmpty');
+
+    // Toast Helper
+    function showToast(msg) {
+      statusToast.textContent = msg;
+      statusToast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        statusToast.classList.add('hidden');
+      }, 2400);
+    }
+
+    // Tab Switching
+    function switchTab(tabName, scrollTop = true) {
+      activeTab = tabName;
+      tabViews.forEach(view => {
+        view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+      });
+      bottomNavBtns.forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition bg-[#2B241E] text-[#E0A77B]'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition text-[#8E8377] hover:text-[#D6CFC7]';
+      });
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    bottomNavBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-jump-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
+    });
 
     // Date Helpers (Local Timezone Safe)
     function getTodayISO() {
@@ -548,15 +883,15 @@
     function updateConnectionBadge() {
       const online = navigator.onLine;
       if (!online) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
         syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        syncStatusText.textContent = 'Offline • Saved Locally';
+        syncStatusText.textContent = 'Offline • Local';
       } else if (currentUser) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         syncStatusText.textContent = 'Cloud Synced';
       } else {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#2E2823] text-[#D6CFC7] border border-[#443C35]';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#2E2823] text-[#D6CFC7] border border-[#443C35]';
         syncDot.className = 'w-2 h-2 rounded-full bg-[#A89D91]';
         syncStatusText.textContent = 'Sign in to Sync';
       }
@@ -583,6 +918,93 @@
       } catch {}
     }
 
+    function loadLocalMeta() {
+      try {
+        const raw = localStorage.getItem(LOCAL_META_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveLocalMeta() {
+      try {
+        localStorage.setItem(LOCAL_META_KEY, JSON.stringify({
+          folders,
+          bookCategories,
+          updatedAt: Date.now()
+        }));
+      } catch {}
+    }
+
+    function syncMetaToCloud() {
+      saveLocalMeta();
+      if (currentUser && db) {
+        const metaRef = doc(db, 'users', currentUser.uid, 'reading_logs', META_DOC_ID);
+        setDoc(metaRef, {
+          isMeta: true,
+          folders,
+          bookCategories,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+    }
+
+    // Folder Helpers
+    function getFolderById(folderId) {
+      if (!folderId || folderId === 'uncategorized') {
+        return { id: 'uncategorized', name: 'Uncategorized', color: '#7D7267' };
+      }
+      return folders.find(f => f.id === folderId) || { id: 'uncategorized', name: 'Uncategorized', color: '#7D7267' };
+    }
+
+    function getBookFolderId(bookKey, fallbackCategoryId = '') {
+      if (bookCategories[bookKey]) {
+        const exists = folders.some(f => f.id === bookCategories[bookKey]);
+        if (exists) return bookCategories[bookKey];
+      }
+      if (fallbackCategoryId && folders.some(f => f.id === fallbackCategoryId)) {
+        return fallbackCategoryId;
+      }
+      return 'uncategorized';
+    }
+
+    function createFolder(nameStr, colorHex = '') {
+      const cleanName = (nameStr || '').trim();
+      if (!cleanName) return { error: 'Please enter a folder name.' };
+      if (cleanName.toLowerCase() === 'all books' || cleanName.toLowerCase() === 'uncategorized') {
+        return { error: 'That name is reserved. Please pick another.' };
+      }
+      const dup = folders.find(f => f.name.toLowerCase() === cleanName.toLowerCase());
+      if (dup) {
+        return { folder: dup, existed: true };
+      }
+      const chosenColor = colorHex || FOLDER_COLORS[folders.length % FOLDER_COLORS.length].hex;
+      const newFolder = {
+        id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        color: chosenColor
+      };
+      folders.push(newFolder);
+      syncMetaToCloud();
+      renderAll();
+      return { folder: newFolder, existed: false };
+    }
+
+    function assignBookFolder(bookTitleStr, folderId) {
+      const key = (bookTitleStr || '').trim().toLowerCase();
+      if (!key) return;
+      if (!folderId || folderId === 'uncategorized') {
+        delete bookCategories[key];
+      } else {
+        bookCategories[key] = folderId;
+      }
+      syncMetaToCloud();
+      renderAll();
+    }
+
     // Book Aggregation Helper
     function getBookSummaries(excludeEntryId = '') {
       const map = new Map();
@@ -601,18 +1023,29 @@
           upToNow: 0,
           totalPages: item.totalPages || 0,
           todayPages: 0,
-          lastDate: item.date || ''
+          loggedPages: 0,
+          lastDate: item.date || '',
+          fallbackCategoryId: ''
         };
         existing.title = item.bookTitle.trim();
         existing.upToNow = Math.max(existing.upToNow, Number(item.pagesUpToNow) || 0);
         if (Number(item.totalPages) > 0) {
           existing.totalPages = Number(item.totalPages);
         }
+        existing.loggedPages += Math.max(0, Number(item.pagesToday) || 0);
         if (item.date === todayStr) {
           existing.todayPages += Number(item.pagesToday) || 0;
         }
+        if (item.categoryId) {
+          existing.fallbackCategoryId = item.categoryId;
+        }
         existing.lastDate = item.date || existing.lastDate;
         map.set(key, existing);
+      }
+
+      for (const b of map.values()) {
+        b.folderId = getBookFolderId(b.key, b.fallbackCategoryId);
+        b.isCompleted = b.totalPages > 0 && b.upToNow >= b.totalPages;
       }
       return map;
     }
@@ -624,17 +1057,160 @@
       return summaries.get(key) || null;
     }
 
+    // Populate Folder Dropdowns
+    function renderFolderSelects() {
+      const prevFormVal = bookFolderSelect.value;
+      const prevHistVal = historyFolderFilter.value;
+
+      const formOptions = [
+        `<option value="uncategorized">Uncategorized</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`),
+        `<option value="__new__">+ Create new folder...</option>`
+      ];
+      bookFolderSelect.innerHTML = formOptions.join('');
+      if (prevFormVal && prevFormVal !== '__new__' && (prevFormVal === 'uncategorized' || folders.some(f => f.id === prevFormVal))) {
+        bookFolderSelect.value = prevFormVal;
+      } else {
+        bookFolderSelect.value = 'uncategorized';
+      }
+
+      const histOptions = [
+        `<option value="all">All Folders</option>`,
+        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`),
+        `<option value="uncategorized">Uncategorized</option>`
+      ];
+      historyFolderFilter.innerHTML = histOptions.join('');
+      if (prevHistVal && (prevHistVal === 'all' || prevHistVal === 'uncategorized' || folders.some(f => f.id === prevHistVal))) {
+        historyFolderFilter.value = prevHistVal;
+      } else {
+        historyFolderFilter.value = 'all';
+      }
+    }
+
+    function buildInlineFolderSelectHtml(bookTitleStr, currentFolderId) {
+      const opts = [
+        `<option value="uncategorized"${currentFolderId === 'uncategorized' ? ' selected' : ''}>Uncategorized</option>`,
+        ...folders.map(f =>
+          `<option value="${escapeHtml(f.id)}"${currentFolderId === f.id ? ' selected' : ''}>${escapeHtml(f.name)}</option>`
+        )
+      ].join('');
+      return `<select data-assign-folder="true" data-title="${escapeHtml(bookTitleStr)}" aria-label="Move book to folder"
+        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[11px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[130px] truncate">${opts}</select>`;
+    }
+
+    // Color Picker for New Folder Drawer
+    function renderFolderColorPicker() {
+      folderColorPicker.innerHTML = FOLDER_COLORS.map(c => {
+        const selected = c.hex === selectedNewFolderColor;
+        return `<button type="button" data-pick-color="${c.hex}" title="${c.label}"
+          class="w-6 h-6 rounded-full transition ${selected ? 'ring-2 ring-[#F3EDE4] scale-110' : 'opacity-75 hover:opacity-100'}"
+          style="background-color: ${c.hex};"></button>`;
+      }).join('');
+    }
+
+    folderColorPicker.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-color]');
+      if (!btn) return;
+      selectedNewFolderColor = btn.dataset.pickColor;
+      renderFolderColorPicker();
+    });
+
+    // Folder Drawer Events
+    toggleCreateFolderBtn.addEventListener('click', () => {
+      createFolderDrawer.classList.toggle('hidden');
+      folderFormError.classList.add('hidden');
+      if (!createFolderDrawer.classList.contains('hidden')) {
+        newFolderNameInput.value = '';
+        newFolderNameInput.focus();
+      }
+    });
+
+    cancelNewFolderBtn.addEventListener('click', () => {
+      createFolderDrawer.classList.add('hidden');
+      folderFormError.classList.add('hidden');
+    });
+
+    function handleSaveNewFolder() {
+      folderFormError.classList.add('hidden');
+      const res = createFolder(newFolderNameInput.value, selectedNewFolderColor);
+      if (res.error) {
+        folderFormError.textContent = res.error;
+        folderFormError.classList.remove('hidden');
+        return;
+      }
+      selectedFolderId = res.folder.id;
+      createFolderDrawer.classList.add('hidden');
+      newFolderNameInput.value = '';
+      renderAll();
+      showToast(res.existed ? `Opened "${res.folder.name}"` : `Folder "${res.folder.name}" created`);
+    }
+
+    saveNewFolderBtn.addEventListener('click', handleSaveNewFolder);
+    newFolderNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSaveNewFolder();
+      }
+    });
+
+    // Inline Folder Creation Inside Entry Form
+    bookFolderSelect.addEventListener('change', () => {
+      if (bookFolderSelect.value === '__new__') {
+        inlineNewFolderWrap.classList.remove('hidden');
+        inlineNewFolderName.value = '';
+        inlineNewFolderName.focus();
+      } else {
+        inlineNewFolderWrap.classList.add('hidden');
+      }
+    });
+
+    inlineCreateFolderBtn.addEventListener('click', () => {
+      const res = createFolder(inlineNewFolderName.value);
+      if (res.error) {
+        showFormError(res.error);
+        return;
+      }
+      formError.classList.add('hidden');
+      inlineNewFolderWrap.classList.add('hidden');
+      bookFolderSelect.value = res.folder.id;
+      showToast(`Folder "${res.folder.name}" ready`);
+    });
+
+    // Rename Folder Events
+    startRenameFolderBtn.addEventListener('click', () => {
+      const current = getFolderById(selectedFolderId);
+      renameFolderInput.value = current.name;
+      renameFolderDrawer.classList.remove('hidden');
+      renameFolderInput.focus();
+    });
+
+    cancelRenameFolderBtn.addEventListener('click', () => {
+      renameFolderDrawer.classList.add('hidden');
+    });
+
+    confirmRenameFolderBtn.addEventListener('click', () => {
+      const newName = renameFolderInput.value.trim();
+      if (!newName) return;
+      const target = folders.find(f => f.id === selectedFolderId);
+      if (!target) return;
+      target.name = newName;
+      renameFolderDrawer.classList.add('hidden');
+      syncMetaToCloud();
+      renderAll();
+      showToast(`Renamed folder to "${newName}"`);
+    });
+
     // Form Auto-Sync & Preview Logic
     function updateAutoSyncUI() {
       const linked = autoSyncToggle.checked;
       if (linked) {
         syncModeBadge.textContent = 'Linked';
         syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
-        syncModeHelp.textContent = 'Typing either field automatically calculates the other.';
+        syncModeHelp.textContent = 'Typing either field calculates the other.';
       } else {
         syncModeBadge.textContent = 'Independent';
         syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300';
-        syncModeHelp.textContent = 'Both fields can be edited independently without overwriting each other.';
+        syncModeHelp.textContent = 'Edit both fields independently.';
       }
     }
 
@@ -655,10 +1231,13 @@
     function handleBookTitleChange() {
       const prev = getBookPreviousState(bookTitle.value);
       if (prev) {
-        previousProgressHint.textContent = `Previously at page ${prev.upToNow} of ${prev.totalPages}`;
+        previousProgressHint.textContent = `Previously at p.${prev.upToNow} / ${prev.totalPages}`;
         previousProgressHint.classList.remove('hidden');
         if (!totalPages.value || !editEntryId.value) {
           totalPages.value = prev.totalPages;
+        }
+        if (bookFolderSelect.value !== '__new__') {
+          bookFolderSelect.value = prev.folderId || 'uncategorized';
         }
         if (autoSyncToggle.checked && pagesToday.value !== '') {
           const todayVal = Math.max(0, parseInt(pagesToday.value, 10) || 0);
@@ -699,22 +1278,33 @@
     bookTitle.addEventListener('change', handleBookTitleChange);
     autoSyncToggle.addEventListener('change', updateAutoSyncUI);
 
-    // Save / Update Operations (No Delete Functionality)
-    async function saveEntryToStore(entryObj, existingId = '') {
+    // Save / Update Operations (Offline-Safe, No Delete Functionality)
+    function saveEntryToStore(entryObj, existingId = '') {
+      // Update book's folder mapping if chosen
+      const key = (entryObj.bookTitle || '').trim().toLowerCase();
+      if (key && entryObj.categoryId) {
+        if (entryObj.categoryId === 'uncategorized') {
+          delete bookCategories[key];
+        } else {
+          bookCategories[key] = entryObj.categoryId;
+        }
+        syncMetaToCloud();
+      }
+
       if (currentUser && db) {
         const colRef = collection(db, 'users', currentUser.uid, 'reading_logs');
-        if (existingId) {
+        if (existingId && !String(existingId).startsWith('local_')) {
           const docRef = doc(db, 'users', currentUser.uid, 'reading_logs', existingId);
-          await updateDoc(docRef, {
+          updateDoc(docRef, {
             ...entryObj,
             updatedAt: serverTimestamp()
-          });
+          }).catch(() => {});
         } else {
-          await addDoc(colRef, {
+          addDoc(colRef, {
             ...entryObj,
             createdAt: Date.now(),
             serverCreatedAt: serverTimestamp()
-          });
+          }).catch(() => {});
         }
       } else {
         if (existingId) {
@@ -738,8 +1328,10 @@
       submitBtn.textContent = 'Save Reading Entry';
       cancelEditBtn.classList.add('hidden');
       formError.classList.add('hidden');
+      inlineNewFolderWrap.classList.add('hidden');
       entryDate.value = getTodayISO();
       bookTitle.value = '';
+      bookFolderSelect.value = 'uncategorized';
       pagesToday.value = '';
       pagesUpToNow.value = '';
       totalPages.value = '';
@@ -749,7 +1341,7 @@
 
     cancelEditBtn.addEventListener('click', resetFormToCreate);
 
-    readingForm.addEventListener('submit', async (e) => {
+    readingForm.addEventListener('submit', (e) => {
       e.preventDefault();
       formError.classList.add('hidden');
 
@@ -766,15 +1358,24 @@
       if (isNaN(totalVal) || totalVal < 1) return showFormError('Total pages in the book must be at least 1.');
       if (upToVal > totalVal) return showFormError(`Pages read up to now (${upToVal}) cannot exceed total pages (${totalVal}).`);
 
+      let chosenFolderId = bookFolderSelect.value;
+      if (chosenFolderId === '__new__') {
+        const res = createFolder(inlineNewFolderName.value);
+        if (res.error) return showFormError(res.error);
+        chosenFolderId = res.folder.id;
+      }
+
       const existingId = editEntryId.value;
-      await saveEntryToStore({
+      saveEntryToStore({
         date: dateVal,
         bookTitle: titleVal,
+        categoryId: chosenFolderId || 'uncategorized',
         pagesToday: todayVal,
         pagesUpToNow: upToVal,
         totalPages: totalVal
       }, existingId);
 
+      showToast(existingId ? 'Reading entry updated' : 'Reading session saved');
       resetFormToCreate();
     });
 
@@ -818,120 +1419,299 @@
       const bookMap = getBookSummaries();
       let completedCount = 0;
       for (const b of bookMap.values()) {
-        if (b.totalPages > 0 && b.upToNow >= b.totalPages) {
-          completedCount++;
-        }
+        if (b.isCompleted) completedCount++;
       }
 
       statToday.textContent = todaySum.toLocaleString();
       statTodayDate.textContent = now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
       statWeek.textContent = weekSum.toLocaleString();
       statMonth.textContent = monthSum.toLocaleString();
-      statMonthName.textContent = now.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      statMonthName.textContent = now.toLocaleDateString(undefined, { month: 'long' });
       statBooks.textContent = bookMap.size.toLocaleString();
       statCompleted.textContent = completedCount.toLocaleString();
     }
 
-    // Render Book Progress Cards
-    function renderBooks() {
-      const bookMap = getBookSummaries();
-      const books = Array.from(bookMap.values()).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || ''));
+    // Shared Active Book Card Builder (used in Today & Folders -> Active)
+    function buildActiveBookCardHtml(b, showFolderPicker = false) {
+      const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.upToNow / b.totalPages) * 100)) : 0;
+      const remaining = Math.max(0, b.totalPages - b.upToNow);
+      const folder = getFolderById(b.folderId);
 
-      bookSuggestions.innerHTML = books
-        .map(b => `<option value="${escapeHtml(b.title)}"></option>`)
-        .join('');
-
-      if (books.length === 0) {
-        booksGrid.innerHTML = '';
-        booksEmptyState.classList.remove('hidden');
-        return;
-      }
-
-      booksEmptyState.classList.add('hidden');
-      booksGrid.innerHTML = books.map(b => {
-        const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.upToNow / b.totalPages) * 100)) : 0;
-        const remaining = Math.max(0, b.totalPages - b.upToNow);
-        const isDone = b.totalPages > 0 && b.upToNow >= b.totalPages;
-
-        return `
-          <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug">${escapeHtml(b.title)}</h3>
-                ${isDone
-                  ? '<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Completed</span>'
-                  : `<span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>`
-                }
-              </div>
-
-              <div class="mt-2.5">
-                <div class="flex justify-between text-xs text-[#A89D91] mb-1">
-                  <span>Page <strong class="text-[#F3EDE4]">${b.upToNow}</strong> of ${b.totalPages}</span>
-                  <span>${isDone ? 'Finished!' : `${remaining} pages left`}</span>
-                </div>
-                <div class="w-full h-2.5 bg-[#2E2823] rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300 ${isDone ? 'bg-[#46875E]' : 'bg-[#965D36]'}" style="width: ${pct}%"></div>
+      return `
+        <div class="book-card bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug truncate">${escapeHtml(b.title)}</h3>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
+                  <span class="text-[11px] text-[#A89D91] truncate">${escapeHtml(folder.name)}</span>
                 </div>
               </div>
+              <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
-              <span class="text-[11px] text-[#A89D91]">
-                ${b.todayPages > 0 ? `<strong class="text-[#D99563]">+${b.todayPages}</strong> pages today` : `Last read ${formatDisplayDate(b.lastDate)}`}
-              </span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#F3EDE4] transition">
-                  Update Page
-                </button>
-                <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}"
-                  class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] transition">
-                  + Log
-                </button>
+            <div class="mt-2.5">
+              <div class="flex justify-between text-xs text-[#A89D91] mb-1">
+                <span>Page <strong class="text-[#F3EDE4]">${b.upToNow}</strong> of ${b.totalPages}</span>
+                <span>${remaining} pages left</span>
               </div>
-            </div>
-
-            <!-- Inline Quick Page Updater -->
-            <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32]">
-              <div class="flex items-center gap-2">
-                <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
-                  class="quick-page-input w-24 rounded-lg border border-[#423A32] bg-[#292420] px-2.5 py-1 text-xs text-[#F3EDE4]" />
-                <span class="text-[11px] text-[#A89D91]">/ ${b.totalPages}</span>
-                <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}"
-                  class="ml-auto px-3 py-1 rounded-lg bg-[#2E6F40] text-white text-xs font-semibold hover:opacity-90">
-                  Save
-                </button>
+              <div class="w-full h-2 bg-[#2E2823] rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300 bg-[#965D36]" style="width: ${pct}%"></div>
               </div>
             </div>
           </div>
-        `;
-      }).join('');
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
+            <div class="flex items-center gap-2">
+              ${showFolderPicker
+                ? buildInlineFolderSelectHtml(b.title, b.folderId)
+                : `<span class="text-[11px] text-[#A89D91]">${b.todayPages > 0 ? `<strong class="text-[#D99563]">+${b.todayPages}</strong> today` : `Last ${formatDisplayDate(b.lastDate)}`}</span>`
+              }
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#F3EDE4] transition">
+                Update Page
+              </button>
+              <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] transition">
+                + Log
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Quick Page Updater -->
+          <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32]">
+            <div class="flex items-center gap-2">
+              <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
+                class="quick-page-input w-24 rounded-lg border border-[#423A32] bg-[#292420] px-2.5 py-1 text-xs text-[#F3EDE4]" />
+              <span class="text-[11px] text-[#A89D91]">/ ${b.totalPages}</span>
+              <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+                class="ml-auto px-3 py-1 rounded-lg bg-[#2E6F40] text-white text-xs font-semibold hover:opacity-90">
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    booksGrid.addEventListener('click', async (e) => {
+    // Compact Completed Single-Row Card Builder (scales cleanly to 50+ books)
+    function buildCompletedRowHtml(b) {
+      const folder = getFolderById(b.folderId);
+      return `
+        <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-3.5 py-2.5 bg-[#1F1B18] border border-[#322C26] rounded-xl hover:bg-[#25201C] transition">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
+              <p class="font-editorial text-base font-bold text-[#F3EDE4] truncate">${escapeHtml(b.title)}</p>
+              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Done</span>
+            </div>
+            <p class="text-[11px] text-[#A89D91] mt-0.5 pl-4">
+              ${b.totalPages} pages &bull; Finished ${formatDisplayDate(b.lastDate)}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 pl-4 sm:pl-0">
+            ${buildInlineFolderSelectHtml(b.title, b.folderId)}
+            <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#E0A77B] transition">
+              + Log
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render Today's Active Strip + Book Autocomplete
+    function renderTodayActiveBooks() {
+      const bookMap = getBookSummaries();
+      const allBooks = Array.from(bookMap.values()).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || ''));
+
+      bookSuggestions.innerHTML = allBooks
+        .map(b => `<option value="${escapeHtml(b.title)}"></option>`)
+        .join('');
+
+      const activeBooks = allBooks.filter(b => !b.isCompleted);
+      if (activeBooks.length === 0) {
+        todayActiveBooksGrid.innerHTML = '';
+        todayActiveEmpty.classList.remove('hidden');
+        return;
+      }
+
+      todayActiveEmpty.classList.add('hidden');
+      todayActiveBooksGrid.innerHTML = activeBooks
+        .map(b => buildActiveBookCardHtml(b, false))
+        .join('');
+    }
+
+    // Render Folders & Library Tab
+    function renderFoldersAndLibrary() {
+      const bookMap = getBookSummaries();
+      const allBooks = Array.from(bookMap.values()).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || ''));
+
+      // Count books & pages per folder
+      const folderCounts = new Map();
+      let uncatCount = 0;
+      for (const b of allBooks) {
+        if (b.folderId === 'uncategorized') {
+          uncatCount++;
+        } else {
+          folderCounts.set(b.folderId, (folderCounts.get(b.folderId) || 0) + 1);
+        }
+      }
+
+      // Ensure selectedFolderId is valid
+      if (selectedFolderId !== 'all' && selectedFolderId !== 'uncategorized' && !folders.some(f => f.id === selectedFolderId)) {
+        selectedFolderId = 'all';
+      }
+
+      const tiles = [
+        { id: 'all', name: 'All Books', color: '#D99563', count: allBooks.length },
+        ...folders.map(f => ({ id: f.id, name: f.name, color: f.color, count: folderCounts.get(f.id) || 0 })),
+        { id: 'uncategorized', name: 'Uncategorized', color: '#7D7267', count: uncatCount }
+      ];
+
+      foldersGrid.innerHTML = tiles.map(t => {
+        const isSel = selectedFolderId === t.id;
+        return `
+          <button type="button" data-select-folder="${escapeHtml(t.id)}"
+            class="text-left rounded-xl p-2.5 border transition ${isSel
+              ? 'bg-[#2B241E] border-[#965D36] ring-1 ring-[#965D36]/60'
+              : 'bg-[#181512] border-[#322C26] hover:bg-[#231E1A]'}">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${t.color};"></span>
+              <span class="text-[11px] font-semibold ${isSel ? 'text-[#E0A77B]' : 'text-[#8E8377]'}">${t.count}</span>
+            </div>
+            <p class="text-xs font-semibold text-[#F3EDE4] truncate mt-1.5">${escapeHtml(t.name)}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Selected Folder Bar (show summary + Rename for custom folders)
+      renameFolderDrawer.classList.add('hidden');
+      if (selectedFolderId === 'all') {
+        selectedFolderBar.classList.add('hidden');
+        selectedFolderBar.classList.remove('flex');
+      } else {
+        selectedFolderBar.classList.remove('hidden');
+        selectedFolderBar.classList.add('flex');
+        const info = getFolderById(selectedFolderId);
+        const countInFolder = selectedFolderId === 'uncategorized' ? uncatCount : (folderCounts.get(selectedFolderId) || 0);
+        selectedFolderSummary.innerHTML = `Viewing <strong class="text-[#F3EDE4]">${escapeHtml(info.name)}</strong> (${countInFolder} ${countInFolder === 1 ? 'book' : 'books'})`;
+        renameFolderControls.classList.toggle('hidden', selectedFolderId === 'uncategorized');
+      }
+
+      // Filter books by selected folder
+      const folderFiltered = allBooks.filter(b => {
+        if (selectedFolderId === 'all') return true;
+        return b.folderId === selectedFolderId;
+      });
+
+      const activeInFolder = folderFiltered.filter(b => !b.isCompleted);
+      const completedInFolder = folderFiltered.filter(b => b.isCompleted);
+
+      shelfTabActive.textContent = `Active (${activeInFolder.length})`;
+      shelfTabCompleted.textContent = `Completed (${completedInFolder.length})`;
+
+      shelfTabBtns.forEach(btn => {
+        const isCurrent = btn.dataset.shelf === activeShelf;
+        btn.className = isCurrent
+          ? 'shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#2E2823] text-[#F3EDE4] border border-[#453C34]'
+          : 'shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+      });
+
+      // Apply search inside active or completed shelf
+      const q = bookSearchInput.value.trim().toLowerCase();
+      const targetList = (activeShelf === 'active' ? activeInFolder : completedInFolder).filter(b =>
+        !q || b.title.toLowerCase().includes(q)
+      );
+
+      if (targetList.length === 0) {
+        libraryBooksContainer.innerHTML = '';
+        libraryLoadMoreWrap.classList.add('hidden');
+        libraryEmptyState.classList.remove('hidden');
+        libraryEmptyTitle.textContent = activeShelf === 'active' ? 'No active books in this folder' : 'No completed books in this folder';
+        libraryEmptySub.textContent = q
+          ? 'No books matched your search.'
+          : (activeShelf === 'active'
+            ? 'Books in progress will show here. Move books using their folder selector.'
+            : 'Once a book reaches 100%, it automatically moves into this Completed shelf.');
+        return;
+      }
+
+      libraryEmptyState.classList.add('hidden');
+      const visibleBooks = targetList.slice(0, libraryVisibleLimit);
+
+      if (activeShelf === 'active') {
+        libraryBooksContainer.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${visibleBooks.map(b => buildActiveBookCardHtml(b, true)).join('')}</div>`;
+      } else {
+        libraryBooksContainer.innerHTML = `<div class="space-y-2">${visibleBooks.map(b => buildCompletedRowHtml(b)).join('')}</div>`;
+      }
+
+      if (targetList.length > libraryVisibleLimit) {
+        libraryLoadMoreWrap.classList.remove('hidden');
+        libraryLoadMoreBtn.textContent = `Show more (${targetList.length - libraryVisibleLimit} remaining)`;
+      } else {
+        libraryLoadMoreWrap.classList.add('hidden');
+      }
+    }
+
+    // Folder & Shelf Click Handlers
+    foldersGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-select-folder]');
+      if (!btn) return;
+      selectedFolderId = btn.dataset.selectFolder;
+      libraryVisibleLimit = 20;
+      renderFoldersAndLibrary();
+    });
+
+    shelfTabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeShelf = btn.dataset.shelf;
+        libraryVisibleLimit = 20;
+        renderFoldersAndLibrary();
+      });
+    });
+
+    bookSearchInput.addEventListener('input', () => {
+      libraryVisibleLimit = 20;
+      renderFoldersAndLibrary();
+    });
+
+    libraryLoadMoreBtn.addEventListener('click', () => {
+      libraryVisibleLimit += 20;
+      renderFoldersAndLibrary();
+    });
+
+    // Shared Book Card Action Handler (Today + Folders Library)
+    function handleBookContainerClick(e) {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
       const title = btn.dataset.title;
       const total = parseInt(btn.dataset.total, 10) || 1;
       const current = parseInt(btn.dataset.current, 10) || 0;
+      const folderId = btn.dataset.folder || 'uncategorized';
 
       if (action === 'prefill-log') {
         resetFormToCreate();
         bookTitle.value = title;
         totalPages.value = total;
+        bookFolderSelect.value = folderId;
         handleBookTitleChange();
-        pagesToday.focus();
+        switchTab('today', false);
         readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        pagesToday.focus();
       } else if (action === 'quick-update') {
-        const card = btn.closest('.rounded-2xl');
+        const card = btn.closest('.book-card');
         const panel = card.querySelector('.quick-update-panel');
         panel.classList.toggle('hidden');
         if (!panel.classList.contains('hidden')) {
           panel.querySelector('.quick-page-input').focus();
         }
       } else if (action === 'save-quick-update') {
-        const card = btn.closest('.rounded-2xl');
+        const card = btn.closest('.book-card');
         const input = card.querySelector('.quick-page-input');
         const newPage = parseInt(input.value, 10);
         if (isNaN(newPage) || newPage < 0 || newPage > total) {
@@ -939,24 +1719,47 @@
           return;
         }
         const diff = Math.max(0, newPage - current);
-        await saveEntryToStore({
+        saveEntryToStore({
           date: getTodayISO(),
           bookTitle: title,
+          categoryId: folderId,
           pagesToday: diff,
           pagesUpToNow: newPage,
           totalPages: total
         });
+        showToast(newPage >= total ? `Completed "${title}"!` : `Updated "${title}" to p.${newPage}`);
       }
-    });
+    }
 
-    // Render Reading History (Edit Only — No Delete Option)
+    function handleBookFolderChange(e) {
+      const sel = e.target.closest('select[data-assign-folder="true"]');
+      if (!sel) return;
+      const title = sel.dataset.title;
+      const newFolderId = sel.value;
+      assignBookFolder(title, newFolderId);
+      const folder = getFolderById(newFolderId);
+      showToast(`Moved "${title}" to ${folder.name}`);
+    }
+
+    todayActiveBooksGrid.addEventListener('click', handleBookContainerClick);
+    libraryBooksContainer.addEventListener('click', handleBookContainerClick);
+    libraryBooksContainer.addEventListener('change', handleBookFolderChange);
+
+    // Render Reading History (10-Entry Limit + Show More + Edit Only)
     function renderHistory() {
       const q = searchInput.value.trim().toLowerCase();
+      const folderFilter = historyFolderFilter.value || 'all';
       const sortMode = sortSelect.value;
 
-      let filtered = entries.filter(item =>
-        !q || (item.bookTitle || '').toLowerCase().includes(q)
-      );
+      let filtered = entries.filter(item => {
+        const key = (item.bookTitle || '').trim().toLowerCase();
+        const fId = getBookFolderId(key, item.categoryId);
+        const fName = getFolderById(fId).name.toLowerCase();
+
+        if (folderFilter !== 'all' && fId !== folderFilter) return false;
+        if (q && !(item.bookTitle || '').toLowerCase().includes(q) && !fName.includes(q)) return false;
+        return true;
+      });
 
       filtered.sort((a, b) => {
         if (sortMode === 'date-asc') {
@@ -973,23 +1776,34 @@
         return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
       });
 
-      historyCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'} logged`;
+      historyCountLabel.textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'} matching`;
 
       if (filtered.length === 0) {
         historyTableBody.innerHTML = '';
         historyMobileList.innerHTML = '';
+        historyPaginationWrap.classList.add('hidden');
         historyEmptyState.classList.remove('hidden');
         return;
       }
 
       historyEmptyState.classList.add('hidden');
+      const visible = filtered.slice(0, historyVisibleLimit);
 
-      historyTableBody.innerHTML = filtered.map(item => {
+      historyTableBody.innerHTML = visible.map(item => {
         const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        const key = (item.bookTitle || '').trim().toLowerCase();
+        const folder = getFolderById(getBookFolderId(key, item.categoryId));
+
         return `
           <tr class="hover:bg-[#292420]/80 transition">
             <td class="py-3 px-3 whitespace-nowrap text-xs text-[#A89D91]">${formatDisplayDate(item.date)}</td>
-            <td class="py-3 px-3 font-medium text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</td>
+            <td class="py-3 px-3">
+              <p class="font-medium text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</p>
+              <span class="inline-flex items-center gap-1 text-[10px] text-[#A89D91]">
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${folder.color};"></span>
+                ${escapeHtml(folder.name)}
+              </span>
+            </td>
             <td class="py-3 px-3 text-right font-semibold text-[#D99563]">+${item.pagesToday}</td>
             <td class="py-3 px-3 text-right font-medium text-[#F3EDE4]">${item.pagesUpToNow}</td>
             <td class="py-3 px-3 text-right text-[#A89D91]">${item.totalPages}</td>
@@ -1003,16 +1817,24 @@
         `;
       }).join('');
 
-      historyMobileList.innerHTML = filtered.map(item => {
+      historyMobileList.innerHTML = visible.map(item => {
         const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        const key = (item.bookTitle || '').trim().toLowerCase();
+        const folder = getFolderById(getBookFolderId(key, item.categoryId));
+
         return `
           <div class="border border-[#322C26] rounded-xl p-3.5 bg-[#292420] space-y-2">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-semibold text-sm text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</p>
-                <p class="text-[11px] text-[#A89D91]">${formatDisplayDate(item.date)}</p>
+              <div class="min-w-0">
+                <p class="font-semibold text-sm text-[#F3EDE4] truncate">${escapeHtml(item.bookTitle)}</p>
+                <p class="text-[11px] text-[#A89D91] flex items-center gap-1.5 mt-0.5">
+                  <span>${formatDisplayDate(item.date)}</span>
+                  <span>&bull;</span>
+                  <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color: ${folder.color};"></span>
+                  <span class="truncate">${escapeHtml(folder.name)}</span>
+                </p>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#1F1B18] text-[#F3EDE4]'}">${pct}%</span>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#1F1B18] text-[#F3EDE4]'}">${pct}%</span>
             </div>
             <div class="flex items-center justify-between text-xs pt-1 border-t border-[#322C26]">
               <div class="space-x-3">
@@ -1026,6 +1848,22 @@
           </div>
         `;
       }).join('');
+
+      // Pagination bar
+      if (filtered.length > 10) {
+        historyPaginationWrap.classList.remove('hidden');
+        historyShowingLabel.textContent = `Showing ${visible.length} of ${filtered.length} entries`;
+        const remaining = filtered.length - visible.length;
+        if (remaining > 0) {
+          historyShowMoreBtn.classList.remove('hidden');
+          historyShowMoreBtn.textContent = `Show ${Math.min(10, remaining)} more`;
+        } else {
+          historyShowMoreBtn.classList.add('hidden');
+        }
+        historyShowLessBtn.classList.toggle('hidden', historyVisibleLimit <= 10);
+      } else {
+        historyPaginationWrap.classList.add('hidden');
+      }
     }
 
     function handleHistoryAction(e) {
@@ -1035,31 +1873,55 @@
       const target = entries.find(item => item.id === id);
       if (!target) return;
 
+      const key = (target.bookTitle || '').trim().toLowerCase();
+      const folderId = getBookFolderId(key, target.categoryId);
+
       editEntryId.value = target.id;
       formHeading.textContent = 'Edit Reading Entry';
       submitBtn.textContent = 'Update Entry';
       cancelEditBtn.classList.remove('hidden');
       entryDate.value = target.date;
       bookTitle.value = target.bookTitle;
+      bookFolderSelect.value = folderId;
       pagesToday.value = target.pagesToday;
       pagesUpToNow.value = target.pagesUpToNow;
       totalPages.value = target.totalPages;
       handleBookTitleChange();
+      switchTab('today', false);
       readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     historyTableBody.addEventListener('click', handleHistoryAction);
     historyMobileList.addEventListener('click', handleHistoryAction);
-    searchInput.addEventListener('input', renderHistory);
-    sortSelect.addEventListener('change', renderHistory);
+
+    searchInput.addEventListener('input', () => {
+      historyVisibleLimit = 10;
+      renderHistory();
+    });
+    historyFolderFilter.addEventListener('change', () => {
+      historyVisibleLimit = 10;
+      renderHistory();
+    });
+    sortSelect.addEventListener('change', () => {
+      historyVisibleLimit = 10;
+      renderHistory();
+    });
+    historyShowMoreBtn.addEventListener('click', () => {
+      historyVisibleLimit += 10;
+      renderHistory();
+    });
+    historyShowLessBtn.addEventListener('click', () => {
+      historyVisibleLimit = 10;
+      renderHistory();
+    });
 
     // =========================================================================
     // READING ACTIVITY CALENDAR & PERIOD COMPARISON (DAYS / MONTHS / YEARS)
     // =========================================================================
     function buildActivityAggregates() {
-      const byDay = new Map();   // 'YYYY-MM-DD' -> { pages, books: Map(title -> pages) }
-      const byMonth = new Map(); // 'YYYY-MM' -> { pages, activeDays: Set }
-      const byYear = new Map();  // 'YYYY' -> { pages, activeDays: Set }
+      const byDay = new Map();
+      const byMonth = new Map();
+      const byYear = new Map();
 
       const currentYr = new Date().getFullYear();
       let minYear = currentYr - 3;
@@ -1078,7 +1940,6 @@
         if (y < minYear) minYear = y;
         if (y > maxYear) maxYear = y;
 
-        // Day aggregate
         if (!byDay.has(dKey)) {
           byDay.set(dKey, { pages: 0, books: new Map() });
         }
@@ -1089,7 +1950,6 @@
           dayObj.books.set(bName, (dayObj.books.get(bName) || 0) + pages);
         }
 
-        // Month aggregate
         if (!byMonth.has(mKey)) {
           byMonth.set(mKey, { pages: 0, activeDays: new Set() });
         }
@@ -1097,7 +1957,6 @@
         monthObj.pages += pages;
         if (pages > 0) monthObj.activeDays.add(dKey);
 
-        // Year aggregate
         if (!byYear.has(yKey)) {
           byYear.set(yKey, { pages: 0, activeDays: new Set() });
         }
@@ -1139,6 +1998,7 @@
       } else {
         renderYearsComparison(agg);
       }
+      renderFolderBreakdown();
     }
 
     function renderDaysCalendar(agg, todayISO) {
@@ -1146,9 +2006,8 @@
       const monthStats = agg.byMonth.get(mKey) || { pages: 0, activeDays: new Set() };
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const firstDayObj = new Date(calYear, calMonth, 1);
-      const startOffset = (firstDayObj.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      const startOffset = (firstDayObj.getDay() + 6) % 7;
 
-      // Find max pages on a single day in this month (floor of 40 for steady visual scaling)
       let monthMaxDay = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
@@ -1161,7 +2020,6 @@
       calPeriodSubtitle.textContent = `${monthStats.pages.toLocaleString()} pages across ${monthStats.activeDays.size} active ${monthStats.activeDays.size === 1 ? 'day' : 'days'}`;
       calScaleNote.textContent = `Daily shading scaled to ${scaleMax} pages max in ${MONTH_SHORT[calMonth]}.`;
 
-      // Configure slider to scrub 0..11 months within calYear
       calSliderWrap.classList.remove('hidden');
       calSlider.min = 0;
       calSlider.max = 11;
@@ -1221,7 +2079,6 @@
       calPeriodSubtitle.textContent = `${yearStats.pages.toLocaleString()} pages across ${yearStats.activeDays.size} active days`;
       calScaleNote.textContent = `Monthly shading scaled to ${scaleMax.toLocaleString()} pages max in ${calYear}.`;
 
-      // Configure slider to scrub years
       const sliderMinY = Math.min(agg.minYear, calYear);
       const sliderMaxY = Math.max(agg.maxYear, calYear);
       if (sliderMaxY > sliderMinY) {
@@ -1385,6 +2242,61 @@
       }
     }
 
+    // Folder Reading Breakdown (Calendar Tab)
+    function renderFolderBreakdown() {
+      const bookMap = getBookSummaries();
+      const folderPages = new Map();
+      const folderBooks = new Map();
+
+      for (const item of entries) {
+        const key = (item.bookTitle || '').trim().toLowerCase();
+        const fId = getBookFolderId(key, item.categoryId);
+        const pages = Math.max(0, Number(item.pagesToday) || 0);
+        folderPages.set(fId, (folderPages.get(fId) || 0) + pages);
+      }
+
+      for (const b of bookMap.values()) {
+        folderBooks.set(b.folderId, (folderBooks.get(b.folderId) || 0) + 1);
+      }
+
+      const rows = Array.from(folderPages.entries())
+        .filter(([, p]) => p > 0)
+        .map(([fId, pages]) => ({
+          folder: getFolderById(fId),
+          pages,
+          books: folderBooks.get(fId) || 0
+        }))
+        .sort((a, b) => b.pages - a.pages);
+
+      if (rows.length === 0) {
+        folderBreakdownList.innerHTML = '';
+        folderBreakdownEmpty.classList.remove('hidden');
+        return;
+      }
+
+      folderBreakdownEmpty.classList.add('hidden');
+      const maxPages = rows[0].pages || 1;
+
+      folderBreakdownList.innerHTML = rows.map(r => {
+        const pct = Math.max(4, Math.round((r.pages / maxPages) * 100));
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="flex items-center gap-2 font-medium text-[#F3EDE4]">
+                <span class="w-2 h-2 rounded-full" style="background-color: ${r.folder.color};"></span>
+                ${escapeHtml(r.folder.name)}
+                <span class="text-[11px] text-[#8E8377]">(${r.books} ${r.books === 1 ? 'book' : 'books'})</span>
+              </span>
+              <span class="font-semibold text-[#D99563]">${r.pages.toLocaleString()}p</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
+              <div class="h-full rounded-full opacity-80" style="width: ${pct}%; background-color: ${r.folder.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     // Calendar Controls Events
     calModeBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1463,18 +2375,21 @@
       }
     });
 
-    // CSV Export
+    // CSV Export (Includes Folder)
     exportCsvBtn.addEventListener('click', () => {
       if (entries.length === 0) {
         alert('No reading entries to export yet.');
         return;
       }
-      const headers = ['Date', 'Book Title', 'Pages Read Today', 'Pages Up To Now', 'Total Pages', 'Progress %'];
+      const headers = ['Date', 'Book Title', 'Folder', 'Pages Read Today', 'Pages Up To Now', 'Total Pages', 'Progress %'];
       const rows = entries.map(e => {
         const pct = e.totalPages > 0 ? Math.min(100, Math.round((e.pagesUpToNow / e.totalPages) * 100)) : 0;
+        const key = (e.bookTitle || '').trim().toLowerCase();
+        const folderName = getFolderById(getBookFolderId(key, e.categoryId)).name;
         return [
           e.date,
           `"${(e.bookTitle || '').replace(/"/g, '""')}"`,
+          `"${folderName.replace(/"/g, '""')}"`,
           e.pagesToday,
           e.pagesUpToNow,
           e.totalPages,
@@ -1502,18 +2417,33 @@
     }
 
     function renderAll() {
+      renderFolderSelects();
       renderStats();
-      renderBooks();
+      renderTodayActiveBooks();
+      renderFoldersAndLibrary();
       renderHistory();
       renderActivityCalendar();
     }
 
-    // Initialize App & Firebase Auth / Firestore
+    // Boot Local State First
+    const savedMeta = loadLocalMeta();
+    if (savedMeta) {
+      if (Array.isArray(savedMeta.folders) && savedMeta.folders.length > 0) {
+        folders = savedMeta.folders;
+      }
+      if (savedMeta.bookCategories && typeof savedMeta.bookCategories === 'object') {
+        bookCategories = savedMeta.bookCategories;
+      }
+    }
+
     entryDate.value = getTodayISO();
     updateAutoSyncUI();
+    renderFolderColorPicker();
+    switchTab('today', false);
     entries = loadLocalEntries();
     renderAll();
 
+    // Initialize Firebase Auth & Offline-First Firestore
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = initializeFirestore(app, {
@@ -1556,21 +2486,50 @@
         userProfileChip.classList.add('inline-flex');
         userEmailLabel.textContent = user.email || user.displayName || 'Signed In';
 
+        // Upload any local-only reading logs created prior to sign-in
         const localOnly = loadLocalEntries().filter(item => String(item.id).startsWith('local_'));
         if (localOnly.length > 0) {
           const colRef = collection(db, 'users', user.uid, 'reading_logs');
           for (const item of localOnly) {
             const { id, ...cleanData } = item;
-            await addDoc(colRef, {
+            addDoc(colRef, {
               ...cleanData,
               serverCreatedAt: serverTimestamp()
-            });
+            }).catch(() => {});
           }
         }
 
         const colRef = collection(db, 'users', user.uid, 'reading_logs');
         unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
-          entries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          let metaDocData = null;
+          const nextEntries = [];
+
+          for (const d of snapshot.docs) {
+            const data = d.data();
+            if (d.id === META_DOC_ID || data.isMeta === true) {
+              metaDocData = data;
+            } else {
+              nextEntries.push({ id: d.id, ...data });
+            }
+          }
+
+          if (metaDocData) {
+            if (Array.isArray(metaDocData.folders) && metaDocData.folders.length > 0) {
+              folders = metaDocData.folders;
+            }
+            if (metaDocData.bookCategories && typeof metaDocData.bookCategories === 'object') {
+              bookCategories = metaDocData.bookCategories;
+            }
+            saveLocalMeta();
+          } else {
+            // Seed cloud metadata doc once using existing local folders/categories
+            const localMeta = loadLocalMeta();
+            if (localMeta && (Object.keys(localMeta.bookCategories || {}).length > 0 || (localMeta.folders || []).length > 0)) {
+              syncMetaToCloud();
+            }
+          }
+
+          entries = nextEntries;
           saveLocalEntries(entries);
           renderAll();
           updateConnectionBadge();
