@@ -281,16 +281,24 @@
             </div>
           </div>
 
-          <!-- Folder / Category Selector -->
+          <!-- Folder / Category Selector (Zero-Blink Custom Picker) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="bookFolderSelect" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Folder / Category</label>
-              <select id="bookFolderSelect"
-                class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]">
-              </select>
+              <label for="bookFolderPickerBtn" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Folder / Category</label>
+              <input type="hidden" id="bookFolderSelect" value="uncategorized" />
+              <button id="bookFolderPickerBtn" type="button"
+                class="w-full flex items-center justify-between gap-2 rounded-xl border border-[#423A32] bg-[#292420] hover:bg-[#332D27] px-3.5 py-2.5 text-sm text-[#F3EDE4] text-left focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36] transition">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span id="bookFolderPickerDot" class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: #7D7267;"></span>
+                  <span id="bookFolderPickerLabel" class="truncate font-medium">Uncategorized</span>
+                </span>
+                <svg class="w-4 h-4 text-[#A89D91] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                </svg>
+              </button>
             </div>
 
-            <!-- Inline Quick New Folder Input -->
+            <!-- Inline Quick New Folder Input (Kept for backward compatibility) -->
             <div id="inlineNewFolderWrap" class="hidden">
               <label for="inlineNewFolderName" class="block text-xs font-semibold text-[#E0A77B] mb-1">New Folder Name</label>
               <div class="flex gap-2">
@@ -1701,6 +1709,39 @@
 
   </main>
 
+  <!-- Zero-Blink Custom Book Folder Picker Sheet -->
+  <div id="bookFolderModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div id="bookFolderModalPanel" class="w-full sm:max-w-md bg-[#1F1B18] border-t sm:border border-[#3E362F] rounded-t-3xl sm:rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[82vh] flex flex-col safe-bottom">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="folderModalTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">Choose Book Folder</h3>
+          <p id="folderModalSubtitle" class="text-xs text-[#A89D91] truncate mt-0.5">Select a category for this book</p>
+        </div>
+        <button id="closeFolderModalBtn" type="button" aria-label="Close folder picker"
+          class="w-8 h-8 rounded-full bg-[#2E2823] hover:bg-[#3D352E] text-[#D6CFC7] flex items-center justify-center text-base font-semibold shrink-0">
+          &times;
+        </button>
+      </div>
+
+      <!-- Folder Options List -->
+      <div id="folderModalList" class="overflow-y-auto space-y-1.5 pr-0.5"></div>
+
+      <!-- Quick Create New Folder Inside Picker -->
+      <div class="pt-2.5 border-t border-[#322C26] space-y-2">
+        <label for="folderModalNewInput" class="block text-xs font-semibold text-[#E0A77B]">Or create a new folder</label>
+        <div class="flex gap-2">
+          <input id="folderModalNewInput" type="text" maxlength="32" placeholder="e.g., History, Biographies"
+            class="flex-1 rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
+          <button id="folderModalCreateBtn" type="button"
+            class="px-4 py-2 rounded-xl bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] text-xs font-semibold shrink-0 transition">
+            + Add
+          </button>
+        </div>
+        <p id="folderModalError" class="hidden text-xs text-red-300"></p>
+      </div>
+    </div>
+  </div>
+
   <!-- Subtle Action Toast -->
   <div id="statusToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#2E2722] border border-[#4A3F36] text-[#F3EDE4] px-4 py-2 rounded-full shadow-lg text-xs font-medium whitespace-nowrap"></div>
 
@@ -1875,6 +1916,9 @@
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let toastTimer = null;
+    let metaSeedAttempted = false;
+    let pendingCloudRender = false;
+    let folderPickerContext = null; // { mode: 'form' | 'book', bookTitle?: string, currentFolderId: string }
 
     // UI Navigation & Filter State
     const TODAY_HUB_SUBTABS = ['today', 'problems', 'lectures', 'editorials'];
@@ -1935,6 +1979,17 @@
     const readCycleBadge = document.getElementById('readCycleBadge');
     const previousProgressHint = document.getElementById('previousProgressHint');
     const bookFolderSelect = document.getElementById('bookFolderSelect');
+    const bookFolderPickerBtn = document.getElementById('bookFolderPickerBtn');
+    const bookFolderPickerDot = document.getElementById('bookFolderPickerDot');
+    const bookFolderPickerLabel = document.getElementById('bookFolderPickerLabel');
+    const bookFolderModal = document.getElementById('bookFolderModal');
+    const folderModalTitle = document.getElementById('folderModalTitle');
+    const folderModalSubtitle = document.getElementById('folderModalSubtitle');
+    const closeFolderModalBtn = document.getElementById('closeFolderModalBtn');
+    const folderModalList = document.getElementById('folderModalList');
+    const folderModalNewInput = document.getElementById('folderModalNewInput');
+    const folderModalCreateBtn = document.getElementById('folderModalCreateBtn');
+    const folderModalError = document.getElementById('folderModalError');
     const inlineNewFolderWrap = document.getElementById('inlineNewFolderWrap');
     const inlineNewFolderName = document.getElementById('inlineNewFolderName');
     const inlineCreateFolderBtn = document.getElementById('inlineCreateFolderBtn');
@@ -2614,7 +2669,7 @@
       resetFormToCreate();
       bookTitle.value = bookTitleStr;
       totalPages.value = totalPagesVal;
-      bookFolderSelect.value = folderId || 'uncategorized';
+      setFormBookFolder(folderId || 'uncategorized');
       handleBookTitleChange();
       switchTab('today', false);
       readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2711,46 +2766,163 @@
       };
     }
 
-    // Populate Folder Dropdowns
-    function renderFolderSelects() {
-      const prevFormVal = bookFolderSelect.value;
-      const prevHistVal = historyFolderFilter.value;
-
-      const formOptions = [
-        `<option value="uncategorized">Uncategorized</option>`,
-        ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`),
-        `<option value="__new__">+ Create new folder...</option>`
-      ];
-      bookFolderSelect.innerHTML = formOptions.join('');
-      if (prevFormVal && prevFormVal !== '__new__' && (prevFormVal === 'uncategorized' || folders.some(f => f.id === prevFormVal))) {
-        bookFolderSelect.value = prevFormVal;
-      } else {
-        bookFolderSelect.value = 'uncategorized';
+    // Safe Select Updater: never destroys an open <select> menu if options did not change
+    function setSelectOptionsSafe(selectEl, optionsHtml, desiredValue) {
+      if (!selectEl) return;
+      if (selectEl.dataset.optsSig !== optionsHtml) {
+        selectEl.innerHTML = optionsHtml;
+        selectEl.dataset.optsSig = optionsHtml;
       }
+      if (desiredValue !== undefined && document.activeElement !== selectEl) {
+        selectEl.value = desiredValue;
+      }
+    }
 
-      const histOptions = [
+    function setFormBookFolder(folderId) {
+      const validId = (folderId && (folderId === 'uncategorized' || folders.some(f => f.id === folderId)))
+        ? folderId
+        : 'uncategorized';
+      bookFolderSelect.value = validId;
+      const folder = getFolderById(validId);
+      bookFolderPickerDot.style.backgroundColor = folder.color;
+      bookFolderPickerLabel.textContent = folder.name;
+    }
+
+    // Populate Folder Dropdowns & Picker Button
+    function renderFolderSelects() {
+      const prevFormVal = bookFolderSelect.value || 'uncategorized';
+      setFormBookFolder(prevFormVal);
+
+      const prevHistVal = historyFolderFilter.value;
+      const histHtml = [
         `<option value="all">All Folders</option>`,
         ...folders.map(f => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`),
         `<option value="uncategorized">Uncategorized</option>`
+      ].join('');
+      const nextHistVal = (prevHistVal && (prevHistVal === 'all' || prevHistVal === 'uncategorized' || folders.some(f => f.id === prevHistVal)))
+        ? prevHistVal
+        : 'all';
+      setSelectOptionsSafe(historyFolderFilter, histHtml, nextHistVal);
+    }
+
+    // Zero-Blink Tappable Folder Pill Button for Book Cards & Completed Rows
+    function buildInlineFolderSelectHtml(bookTitleStr, currentFolderId) {
+      const folder = getFolderById(currentFolderId);
+      return `<button type="button" data-open-folder-picker="true" data-title="${escapeHtml(bookTitleStr)}" data-folder="${escapeHtml(folder.id)}" aria-label="Change folder for ${escapeHtml(bookTitleStr)}"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-[#3E362F] bg-[#292420] hover:bg-[#38312B] px-2.5 py-1 text-[13px] text-[#E6DDD1] max-w-[145px] transition cursor-pointer">
+        <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
+        <span class="truncate">${escapeHtml(folder.name)}</span>
+        <span class="text-[#9E9388] text-[11px] shrink-0">&#9662;</span>
+      </button>`;
+    }
+
+    // Custom Folder Picker Sheet Open / Render / Close
+    function renderFolderModalOptions() {
+      if (!folderPickerContext) return;
+      const curId = folderPickerContext.currentFolderId || 'uncategorized';
+      const allOptions = [
+        { id: 'uncategorized', name: 'Uncategorized', color: '#7D7267' },
+        ...folders
       ];
-      historyFolderFilter.innerHTML = histOptions.join('');
-      if (prevHistVal && (prevHistVal === 'all' || prevHistVal === 'uncategorized' || folders.some(f => f.id === prevHistVal))) {
-        historyFolderFilter.value = prevHistVal;
+      folderModalList.innerHTML = allOptions.map(f => {
+        const selected = f.id === curId;
+        return `
+          <button type="button" data-pick-book-folder="${escapeHtml(f.id)}"
+            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition ${selected
+              ? 'bg-[#2E251E] border-[#965D36] text-[#F3EDE4]'
+              : 'bg-[#181512] border-[#322C26] hover:bg-[#26211D] text-[#D6CFC7]'}">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${f.color};"></span>
+              <span class="text-sm font-medium truncate">${escapeHtml(f.name)}</span>
+            </span>
+            ${selected ? '<span class="text-xs font-bold text-[#E0A77B] shrink-0">&#10003; Selected</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openBookFolderModal(context) {
+      folderPickerContext = context;
+      folderModalError.classList.add('hidden');
+      folderModalNewInput.value = '';
+      if (context.mode === 'book') {
+        folderModalTitle.textContent = 'Move Book to Folder';
+        folderModalSubtitle.textContent = context.bookTitle || 'Choose a folder';
       } else {
-        historyFolderFilter.value = 'all';
+        folderModalTitle.textContent = 'Select Book Folder';
+        folderModalSubtitle.textContent = bookTitle.value.trim() || 'Category for this reading entry';
+      }
+      renderFolderModalOptions();
+      bookFolderModal.classList.remove('hidden');
+    }
+
+    function closeBookFolderModal() {
+      bookFolderModal.classList.add('hidden');
+      folderPickerContext = null;
+      if (pendingCloudRender) {
+        pendingCloudRender = false;
+        renderAll();
       }
     }
 
-    function buildInlineFolderSelectHtml(bookTitleStr, currentFolderId) {
-      const opts = [
-        `<option value="uncategorized"${currentFolderId === 'uncategorized' ? ' selected' : ''}>Uncategorized</option>`,
-        ...folders.map(f =>
-          `<option value="${escapeHtml(f.id)}"${currentFolderId === f.id ? ' selected' : ''}>${escapeHtml(f.name)}</option>`
-        )
-      ].join('');
-      return `<select data-assign-folder="true" data-title="${escapeHtml(bookTitleStr)}" aria-label="Move book to folder"
-        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[13px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[125px] truncate">${opts}</select>`;
+    function applyFolderModalChoice(folderId) {
+      if (!folderPickerContext) return;
+      const ctx = folderPickerContext;
+      const folder = getFolderById(folderId);
+      if (ctx.mode === 'book' && ctx.bookTitle) {
+        folderPickerContext = null;
+        bookFolderModal.classList.add('hidden');
+        assignBookFolder(ctx.bookTitle, folderId);
+        showToast(`Moved "${ctx.bookTitle}" to ${folder.name}`);
+      } else {
+        setFormBookFolder(folderId);
+        closeBookFolderModal();
+      }
     }
+
+    bookFolderPickerBtn.addEventListener('click', () => {
+      openBookFolderModal({
+        mode: 'form',
+        currentFolderId: bookFolderSelect.value || 'uncategorized'
+      });
+    });
+
+    closeFolderModalBtn.addEventListener('click', closeBookFolderModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && folderPickerContext !== null) {
+        closeBookFolderModal();
+      }
+    });
+
+    bookFolderModal.addEventListener('click', (e) => {
+      if (e.target === bookFolderModal) closeBookFolderModal();
+    });
+
+    folderModalList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pick-book-folder]');
+      if (!btn) return;
+      applyFolderModalChoice(btn.dataset.pickBookFolder);
+    });
+
+    function handleModalCreateFolder() {
+      folderModalError.classList.add('hidden');
+      const res = createFolder(folderModalNewInput.value);
+      if (res.error) {
+        folderModalError.textContent = res.error;
+        folderModalError.classList.remove('hidden');
+        return;
+      }
+      folderModalNewInput.value = '';
+      applyFolderModalChoice(res.folder.id);
+    }
+
+    folderModalCreateBtn.addEventListener('click', handleModalCreateFolder);
+    folderModalNewInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleModalCreateFolder();
+      }
+    });
 
     // Color Picker for New Folder Drawer
     function renderFolderColorPicker() {
@@ -2807,17 +2979,6 @@
       }
     });
 
-    // Inline Folder Creation Inside Entry Form
-    bookFolderSelect.addEventListener('change', () => {
-      if (bookFolderSelect.value === '__new__') {
-        inlineNewFolderWrap.classList.remove('hidden');
-        inlineNewFolderName.value = '';
-        inlineNewFolderName.focus();
-      } else {
-        inlineNewFolderWrap.classList.add('hidden');
-      }
-    });
-
     inlineCreateFolderBtn.addEventListener('click', () => {
       const res = createFolder(inlineNewFolderName.value);
       if (res.error) {
@@ -2826,7 +2987,7 @@
       }
       formError.classList.add('hidden');
       inlineNewFolderWrap.classList.add('hidden');
-      bookFolderSelect.value = res.folder.id;
+      setFormBookFolder(res.folder.id);
       showToast(`Folder "${res.folder.name}" ready`);
     });
 
@@ -2922,7 +3083,7 @@
           totalPages.value = prev.totalPages;
         }
         if (bookFolderSelect.value !== '__new__') {
-          bookFolderSelect.value = prev.folderId || 'uncategorized';
+          setFormBookFolder(prev.folderId || 'uncategorized');
         }
         if (autoSyncToggle.checked && pagesNew.value !== '') {
           const forwardVal = Math.max(0, parseInt(pagesNew.value, 10) || 0);
@@ -2977,7 +3138,6 @@
 
     totalPages.addEventListener('input', updateLivePreview);
     bookTitle.addEventListener('input', handleBookTitleChange);
-    bookTitle.addEventListener('change', handleBookTitleChange);
     autoSyncToggle.addEventListener('change', updateAutoSyncUI);
 
     // Save / Update Operations (Offline-Safe, No Delete Functionality)
@@ -3033,7 +3193,7 @@
       inlineNewFolderWrap.classList.add('hidden');
       entryDate.value = getTodayISO();
       bookTitle.value = '';
-      bookFolderSelect.value = 'uncategorized';
+      setFormBookFolder('uncategorized');
       pagesNew.value = '';
       pagesRevised.value = '';
       pagesUpToNow.value = '';
@@ -3437,6 +3597,16 @@
 
     // Shared Book Card Action Handler
     function handleBookContainerClick(e) {
+      const folderBtn = e.target.closest('button[data-open-folder-picker="true"]');
+      if (folderBtn) {
+        e.stopPropagation();
+        openBookFolderModal({
+          mode: 'book',
+          bookTitle: folderBtn.dataset.title,
+          currentFolderId: folderBtn.dataset.folder || 'uncategorized'
+        });
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const action = btn.dataset.action;
@@ -3450,7 +3620,7 @@
         resetFormToCreate();
         bookTitle.value = title;
         totalPages.value = total;
-        bookFolderSelect.value = folderId;
+        setFormBookFolder(folderId);
         handleBookTitleChange();
         switchTab('today', false);
         readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -3668,7 +3838,7 @@
       cancelEditBtn.classList.remove('hidden');
       entryDate.value = target.date;
       bookTitle.value = target.bookTitle;
-      bookFolderSelect.value = folderId;
+      setFormBookFolder(folderId);
       pagesNew.value = String(br.passForward);
       pagesRevised.value = br.extraMidRev > 0 ? String(br.extraMidRev) : '';
       pagesUpToNow.value = target.pagesUpToNow;
@@ -9035,6 +9205,19 @@
         .replace(/"/g, '&quot;');
     }
 
+    function isUserInteractingWithPicker() {
+      if (folderPickerContext !== null) return true;
+      const active = document.activeElement;
+      return Boolean(active && active.tagName === 'SELECT');
+    }
+
+    document.addEventListener('blur', (e) => {
+      if (e.target && e.target.tagName === 'SELECT' && pendingCloudRender) {
+        pendingCloudRender = false;
+        renderAll();
+      }
+    }, true);
+
     function renderAll() {
       renderFolderSelects();
       renderSubjectSelects();
@@ -9123,6 +9306,7 @@
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
+      metaSeedAttempted = false;
       if (unsubscribeSnapshot) {
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
@@ -9193,7 +9377,8 @@
               editorialCategories = normalizeEditorialCategories(metaDocData.editorialCategories);
             }
             saveLocalMeta();
-          } else {
+          } else if (!metaSeedAttempted) {
+            metaSeedAttempted = true;
             const localMeta = loadLocalMeta();
             if (localMeta && (
               Object.keys(localMeta.bookCategories || {}).length > 0 ||
@@ -9215,7 +9400,11 @@
           saveLocalProblemEntries(problemEntries);
           saveLocalLectureEntries(lectureEntries);
           saveLocalEditorialEntries(editorialEntries);
-          renderAll();
+          if (isUserInteractingWithPicker()) {
+            pendingCloudRender = true;
+          } else {
+            renderAll();
+          }
           updateConnectionBadge();
         });
       } else {
