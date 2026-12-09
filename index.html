@@ -50,7 +50,6 @@
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
-    /* Hide scrollbar cleanly on horizontal folder strip */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -59,12 +58,19 @@
       scrollbar-width: none;
     }
 
-    /* Eye-friendly low-glare warm heatmap tones for dark mode */
+    /* Eye-friendly low-glare warm heatmap tones for Total Pages */
     .heat-0 { background-color: #231F1B; border-color: #302A24; color: #7F7469; }
     .heat-1 { background-color: #382A20; border-color: #4A382B; color: #CBBFB2; }
     .heat-2 { background-color: #523927; border-color: #664832; color: #E2D7CA; }
     .heat-3 { background-color: #6F492D; border-color: #845939; color: #F0E6DA; }
     .heat-4 { background-color: #8F5A34; border-color: #A66B41; color: #FAF4EC; }
+
+    /* Eye-friendly low-glare muted sage tones for Revision / Re-read Pages & % */
+    .rev-0 { background-color: #231F1B; border-color: #302A24; color: #7F7469; }
+    .rev-1 { background-color: #1F2D27; border-color: #2B3F37; color: #BDCCC5; }
+    .rev-2 { background-color: #274036; border-color: #355649; color: #D2E0D9; }
+    .rev-3 { background-color: #315447; border-color: #416E5D; color: #E4EFE9; }
+    .rev-4 { background-color: #3E6B5A; border-color: #508773; color: #F2F8F5; }
 
     /* Compact Dark-Mode Scrubber Slider */
     input[type="range"].folio-slider {
@@ -111,7 +117,7 @@
         </div>
         <div>
           <h1 class="font-editorial text-xl font-bold leading-none tracking-tight text-[#F3EDE4]">Folio</h1>
-          <p class="text-[10px] text-[#A89D91] mt-0.5">Daily Reading Log</p>
+          <p class="text-[10px] text-[#A89D91] mt-0.5">Daily Reading &amp; Revision Log</p>
         </div>
       </div>
 
@@ -153,19 +159,19 @@
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
           <p id="statToday" class="font-editorial text-3xl font-bold text-[#D99563] mt-0.5">0</p>
-          <p id="statTodayDate" class="text-[11px] text-[#A89D91]">Today</p>
+          <p id="statTodaySub" class="text-[11px] text-[#A89D91] truncate">Today</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
           <p id="statWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p class="text-[11px] text-[#A89D91]">Mon – Sun</p>
+          <p id="statWeekSub" class="text-[11px] text-[#A89D91] truncate">Mon – Sun</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
           <p id="statMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="statMonthName" class="text-[11px] text-[#A89D91]">Current month</p>
+          <p id="statMonthSub" class="text-[11px] text-[#A89D91] truncate">Current month</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
@@ -177,7 +183,7 @@
         <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
           <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
           <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#7BC295] mt-0.5">0</p>
-          <p class="text-[11px] text-[#A89D91]">Finished books</p>
+          <p id="statCompletedSub" class="text-[11px] text-[#A89D91] truncate">Finished books</p>
         </div>
       </section>
 
@@ -186,7 +192,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div>
             <h2 id="formHeading" class="font-editorial text-xl font-bold text-[#F3EDE4]">Log Reading Session</h2>
-            <p class="text-xs text-[#A89D91]">Record today's pages, overall progress, and folder.</p>
+            <p class="text-xs text-[#A89D91]">Log new pages, mid-book revision pages, or full re-read passes.</p>
           </div>
           <button id="cancelEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E]">
             Cancel Edit
@@ -195,6 +201,7 @@
 
         <form id="readingForm" class="space-y-3.5" novalidate>
           <input type="hidden" id="editEntryId" value="" />
+          <input type="hidden" id="editReadCycle" value="" />
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <!-- Date -->
@@ -208,7 +215,10 @@
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between mb-1 gap-2">
                 <label for="bookTitle" class="block text-xs font-semibold text-[#F3EDE4]">Book Title</label>
-                <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B] truncate"></span>
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span id="readCycleBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253] shrink-0"></span>
+                  <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B] truncate"></span>
+                </div>
               </div>
               <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
                 class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
@@ -225,7 +235,7 @@
               </select>
             </div>
 
-            <!-- Inline Quick New Folder Input (shown if "+ Create new folder..." selected) -->
+            <!-- Inline Quick New Folder Input -->
             <div id="inlineNewFolderWrap" class="hidden">
               <label for="inlineNewFolderName" class="block text-xs font-semibold text-[#E0A77B] mb-1">New Folder Name</label>
               <div class="flex gap-2">
@@ -246,30 +256,36 @@
                 <input type="checkbox" id="autoSyncToggle" class="sr-only peer" checked />
                 <div class="w-9 h-5 bg-[#4A423A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#965D36]"></div>
               </label>
-              <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync page fields</span>
+              <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync progress fields</span>
               <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
             </div>
             <p id="syncModeHelp" class="text-[11px] text-[#A89D91]">
-              Typing either field calculates the other.
+              New pages &amp; bookmark sync automatically; revision adds to today's total.
             </p>
           </div>
 
-          <!-- Pages Inputs -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <!-- 4 Pages Inputs: New Pages | Revision Pages | Bookmark (Up To Now) | Total Pages -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label for="pagesToday" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Today</label>
-              <input id="pagesToday" type="number" min="0" step="1" placeholder="e.g., 25" required
+              <label id="pagesNewLabel" for="pagesNew" class="block text-xs font-semibold text-[#F3EDE4] mb-1">New Pages Today</label>
+              <input id="pagesNew" type="number" min="0" step="1" placeholder="0"
                 class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
             </div>
 
             <div>
-              <label for="pagesUpToNow" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Pages Read Up To Now</label>
+              <label for="pagesRevised" class="block text-xs font-semibold text-[#9BCBB6] mb-1">Revision / Re-read</label>
+              <input id="pagesRevised" type="number" min="0" step="1" placeholder="0 (optional)"
+                class="w-full rounded-xl border border-[#354E44] bg-[#1D2723] px-3 py-2.5 text-sm text-[#E4EFE9] focus:outline-none focus:ring-2 focus:ring-[#4E8570]/40 focus:border-[#4E8570]" />
+            </div>
+
+            <div>
+              <label for="pagesUpToNow" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Up To Now (Page)</label>
               <input id="pagesUpToNow" type="number" min="0" step="1" placeholder="e.g., 145" required
                 class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
             </div>
 
             <div>
-              <label for="totalPages" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Total Pages in Book</label>
+              <label for="totalPages" class="block text-xs font-semibold text-[#F3EDE4] mb-1">Total Pages</label>
               <input id="totalPages" type="number" min="1" step="1" placeholder="e.g., 350" required
                 class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2.5 text-sm text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#965D36]/40 focus:border-[#965D36]" />
             </div>
@@ -279,7 +295,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <div class="space-y-1">
               <p id="formError" class="hidden text-xs font-medium text-red-300 bg-red-500/15 border border-red-500/35 rounded-lg px-3 py-1.5"></p>
-              <p id="livePreview" class="text-xs text-[#A89D91]">Enter pages above to preview session progress.</p>
+              <p id="livePreview" class="text-xs text-[#A89D91]">Enter new or revision pages above to preview session progress.</p>
             </div>
 
             <button id="submitBtn" type="submit"
@@ -295,7 +311,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Currently Reading</h2>
-            <p class="text-xs text-[#A89D91]">Active books only — finished books move to Folders &rarr; Completed.</p>
+            <p class="text-xs text-[#A89D91]">Active books &amp; active re-reads — completed titles live in Folders.</p>
           </div>
           <button type="button" data-jump-tab="folders" class="text-xs font-semibold text-[#D99563] hover:underline shrink-0">
             All Folders &rarr;
@@ -305,7 +321,7 @@
         <div id="todayActiveBooksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
         <div id="todayActiveEmpty" class="hidden bg-[#1F1B18] border border-dashed border-[#423A32] rounded-2xl p-6 text-center">
           <p class="font-editorial text-base font-semibold text-[#F3EDE4]">No active books right now</p>
-          <p class="text-xs text-[#A89D91] mt-1">Log a session above to start tracking a book, or browse finished titles in Folders.</p>
+          <p class="text-xs text-[#A89D91] mt-1">Log a session above or start a re-read from Folders &rarr; Completed.</p>
         </div>
       </section>
     </div>
@@ -355,7 +371,7 @@
         <!-- Folder Tiles Grid -->
         <div id="foldersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
 
-        <!-- Selected Folder Action Bar (Rename custom folder) -->
+        <!-- Selected Folder Action Bar -->
         <div id="selectedFolderBar" class="hidden flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-xs">
           <span id="selectedFolderSummary" class="text-[#C9BDB0]"></span>
           <div id="renameFolderControls" class="flex items-center gap-2">
@@ -377,7 +393,6 @@
       <!-- Active / Completed Library Section -->
       <section class="space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <!-- Active vs Completed Segmented Switch -->
           <div role="tablist" aria-label="Book completion filter" class="inline-flex rounded-xl bg-[#1F1B18] border border-[#322C26] p-1 self-start">
             <button id="shelfTabActive" type="button" data-shelf="active"
               class="shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition">
@@ -389,15 +404,12 @@
             </button>
           </div>
 
-          <!-- Search Books Inside Current Folder/Shelf -->
           <input id="bookSearchInput" type="search" placeholder="Search books in shelf..."
             class="w-full sm:w-56 rounded-xl border border-[#423A32] bg-[#1F1B18] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#965D36]" />
         </div>
 
-        <!-- Book Cards / Compact Completed Rows -->
         <div id="libraryBooksContainer"></div>
 
-        <!-- Pagination Button for Large Shelves (e.g. 50+ completed books) -->
         <div id="libraryLoadMoreWrap" class="hidden flex items-center justify-center gap-3 pt-1">
           <button id="libraryLoadMoreBtn" type="button"
             class="px-4 py-2 rounded-xl bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-semibold text-[#F3EDE4] transition">
@@ -443,6 +455,7 @@
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
             <option value="today-desc">Most Pages Today</option>
+            <option value="rev-desc">Most Revised Pages</option>
             <option value="progress-desc">Highest Progress %</option>
           </select>
         </div>
@@ -490,19 +503,19 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- VIEW 4: CALENDAR & INSIGHTS (Days / Months / Years + Folder Stats)  -->
+    <!-- VIEW 4: CALENDAR & REVISION ANALYTICS (Days / Months / Years)       -->
     <!-- =================================================================== -->
     <div id="view-calendar" class="tab-view hidden space-y-5">
 
-      <!-- Reading Activity Calendar & Period Comparison -->
+      <!-- Reading & Revision Activity Calendar -->
       <section aria-label="Reading Activity Calendar" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading Activity</h2>
-            <p class="text-xs text-[#A89D91]">Shading deepens with pages read — slide across Days, Months, or Years.</p>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">Reading &amp; Revision Activity</h2>
+            <p class="text-xs text-[#A89D91]">Compare Total Pages, Revision Pages, or Revision % across Days, Months, and Years.</p>
           </div>
 
-          <!-- Compact View Mode Switcher -->
+          <!-- Period Granularity Switcher -->
           <div role="tablist" aria-label="Activity granularity" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1 self-start sm:self-auto">
             <button type="button" data-cal-mode="days" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Days</button>
             <button type="button" data-cal-mode="months" class="cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Months</button>
@@ -510,7 +523,17 @@
           </div>
         </div>
 
-        <!-- Navigation & Compact Slider Control Bar -->
+        <!-- Metric Switcher: Total Pages | Revision Pages | Revision % -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div role="tablist" aria-label="Calendar metric" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1">
+            <button type="button" data-cal-metric="total" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Total Pages</button>
+            <button type="button" data-cal-metric="rev-pages" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Revision (p)</button>
+            <button type="button" data-cal-metric="rev-pct" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Revision (%)</button>
+          </div>
+          <span id="calMetricHint" class="text-[11px] text-[#8E8377]">Green dot marks days with revision</span>
+        </div>
+
+        <!-- Navigation, Split Ratio Bar & Compact Slider Control Bar -->
         <div id="calControlsBar" class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <button id="calPrevBtn" type="button" aria-label="Previous period"
@@ -518,7 +541,7 @@
               &lsaquo;
             </button>
 
-            <div class="text-center">
+            <div class="text-center min-w-0">
               <p id="calPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">December 2026</p>
               <p id="calPeriodSubtitle" class="text-[11px] text-[#A89D91]">0 pages logged</p>
             </div>
@@ -529,8 +552,20 @@
             </button>
           </div>
 
+          <!-- New vs. Revision Ratio Bar for Current Period -->
+          <div id="calRevisionSplitWrap" class="space-y-1 pt-0.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span id="calNewRatioLabel" class="text-[#D99563] font-medium">New: 0p (0%)</span>
+              <span id="calRevRatioLabel" class="text-[#8FC6AF] font-medium">Revision: 0p (0%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#292420] overflow-hidden flex">
+              <div id="calNewRatioBar" class="h-full bg-[#8F5A34] transition-all duration-300" style="width: 0%"></div>
+              <div id="calRevRatioBar" class="h-full bg-[#3E6B5A] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
           <!-- Compact Scrubber Slider -->
-          <div id="calSliderWrap" class="space-y-1">
+          <div id="calSliderWrap" class="space-y-1 pt-0.5">
             <input id="calSlider" type="range" min="0" max="11" value="11" class="folio-slider" aria-label="Slide across time periods" />
             <div class="flex items-center justify-between text-[10px] text-[#8E8377] font-medium px-0.5">
               <span id="calSliderMinLabel">Jan</span>
@@ -545,7 +580,7 @@
 
         <!-- Compact Selected Tile Detail Strip -->
         <div id="calDetailStrip" class="flex flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3.5 py-2.5 text-xs">
-          <span id="calDetailText" class="text-[#C9BDB0]">Tap any day, month, or year tile above to inspect exact page counts.</span>
+          <span id="calDetailText" class="text-[#C9BDB0]">Tap any day, month, or year tile above to inspect exact new &amp; revision counts.</span>
           <button id="calDrillBtn" type="button" class="hidden text-xs font-semibold text-[#D99563] hover:underline">
             Open &rarr;
           </button>
@@ -554,23 +589,15 @@
         <!-- Eye-Friendly Color Intensity Legend -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#8E8377]">
           <span id="calScaleNote">Intensity scales to your reading volume.</span>
-          <div class="flex items-center gap-1.5">
-            <span>Less</span>
-            <span class="w-3.5 h-3.5 rounded heat-0 border inline-block" title="0 pages"></span>
-            <span class="w-3.5 h-3.5 rounded heat-1 border inline-block" title="Light"></span>
-            <span class="w-3.5 h-3.5 rounded heat-2 border inline-block" title="Moderate"></span>
-            <span class="w-3.5 h-3.5 rounded heat-3 border inline-block" title="Strong"></span>
-            <span class="w-3.5 h-3.5 rounded heat-4 border inline-block" title="Peak"></span>
-            <span>More</span>
-          </div>
+          <div id="calLegendSwatches" class="flex items-center gap-1.5"></div>
         </div>
       </section>
 
-      <!-- Reading Breakdown by Folder -->
+      <!-- Reading Breakdown by Folder (with Revision %) -->
       <section class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
         <div>
           <h2 class="font-editorial text-lg font-bold text-[#F3EDE4]">Pages by Folder</h2>
-          <p class="text-xs text-[#A89D91]">See how your reading volume distributes across your categories.</p>
+          <p class="text-xs text-[#A89D91]">Total reading volume and revision share across your categories.</p>
         </div>
         <div id="folderBreakdownList" class="space-y-2.5"></div>
         <p id="folderBreakdownEmpty" class="hidden text-xs text-[#8E8377] py-2">Log sessions to see your folder breakdown here.</p>
@@ -667,7 +694,6 @@
     const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-    // Muted eye-friendly accent tones for dark mode folders
     const FOLDER_COLORS = [
       { label: 'Terracotta', hex: '#B57249' },
       { label: 'Sage', hex: '#5C8F6E' },
@@ -688,22 +714,24 @@
     // Core App State
     let entries = [];
     let folders = [...DEFAULT_FOLDERS];
-    let bookCategories = {}; // bookKey (lowercase title) -> folderId
+    let bookCategories = {}; // bookKey -> folderId
+    let bookCycles = {};     // bookKey -> active read cycle number (1, 2, 3...)
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let toastTimer = null;
 
     // UI Navigation & Filter State
-    let activeTab = 'today';         // 'today' | 'folders' | 'history' | 'calendar'
-    let selectedFolderId = 'all';    // 'all' | 'uncategorized' | folder.id
-    let activeShelf = 'active';      // 'active' | 'completed'
+    let activeTab = 'today';
+    let selectedFolderId = 'all';
+    let activeShelf = 'active';
     let libraryVisibleLimit = 20;
     let historyVisibleLimit = 10;
     let selectedNewFolderColor = FOLDER_COLORS[0].hex;
 
     // Calendar View State
     const initNow = new Date();
-    let calMode = 'days'; // 'days' | 'months' | 'years'
+    let calMode = 'days';        // 'days' | 'months' | 'years'
+    let calMetric = 'total';     // 'total' | 'rev-pages' | 'rev-pct'
     let calYear = initNow.getFullYear();
     let calMonth = initNow.getMonth();
     let calSelectedKey = '';
@@ -723,20 +751,24 @@
 
     // DOM Elements — Today & Form
     const statToday = document.getElementById('statToday');
-    const statTodayDate = document.getElementById('statTodayDate');
+    const statTodaySub = document.getElementById('statTodaySub');
     const statWeek = document.getElementById('statWeek');
+    const statWeekSub = document.getElementById('statWeekSub');
     const statMonth = document.getElementById('statMonth');
-    const statMonthName = document.getElementById('statMonthName');
+    const statMonthSub = document.getElementById('statMonthSub');
     const statBooks = document.getElementById('statBooks');
     const statCompleted = document.getElementById('statCompleted');
+    const statCompletedSub = document.getElementById('statCompletedSub');
 
     const readingForm = document.getElementById('readingForm');
     const formHeading = document.getElementById('formHeading');
     const editEntryId = document.getElementById('editEntryId');
+    const editReadCycle = document.getElementById('editReadCycle');
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     const entryDate = document.getElementById('entryDate');
     const bookTitle = document.getElementById('bookTitle');
     const bookSuggestions = document.getElementById('bookSuggestions');
+    const readCycleBadge = document.getElementById('readCycleBadge');
     const previousProgressHint = document.getElementById('previousProgressHint');
     const bookFolderSelect = document.getElementById('bookFolderSelect');
     const inlineNewFolderWrap = document.getElementById('inlineNewFolderWrap');
@@ -745,7 +777,9 @@
     const autoSyncToggle = document.getElementById('autoSyncToggle');
     const syncModeBadge = document.getElementById('syncModeBadge');
     const syncModeHelp = document.getElementById('syncModeHelp');
-    const pagesToday = document.getElementById('pagesToday');
+    const pagesNewLabel = document.getElementById('pagesNewLabel');
+    const pagesNew = document.getElementById('pagesNew');
+    const pagesRevised = document.getElementById('pagesRevised');
     const pagesUpToNow = document.getElementById('pagesUpToNow');
     const totalPages = document.getElementById('totalPages');
     const formError = document.getElementById('formError');
@@ -799,10 +833,16 @@
 
     // DOM Elements — Calendar & Breakdown
     const calModeBtns = document.querySelectorAll('.cal-mode-btn');
+    const calMetricBtns = document.querySelectorAll('.cal-metric-btn');
+    const calMetricHint = document.getElementById('calMetricHint');
     const calPrevBtn = document.getElementById('calPrevBtn');
     const calNextBtn = document.getElementById('calNextBtn');
     const calPeriodTitle = document.getElementById('calPeriodTitle');
     const calPeriodSubtitle = document.getElementById('calPeriodSubtitle');
+    const calNewRatioLabel = document.getElementById('calNewRatioLabel');
+    const calRevRatioLabel = document.getElementById('calRevRatioLabel');
+    const calNewRatioBar = document.getElementById('calNewRatioBar');
+    const calRevRatioBar = document.getElementById('calRevRatioBar');
     const calSliderWrap = document.getElementById('calSliderWrap');
     const calSlider = document.getElementById('calSlider');
     const calSliderMinLabel = document.getElementById('calSliderMinLabel');
@@ -812,6 +852,7 @@
     const calDetailText = document.getElementById('calDetailText');
     const calDrillBtn = document.getElementById('calDrillBtn');
     const calScaleNote = document.getElementById('calScaleNote');
+    const calLegendSwatches = document.getElementById('calLegendSwatches');
     const folderBreakdownList = document.getElementById('folderBreakdownList');
     const folderBreakdownEmpty = document.getElementById('folderBreakdownEmpty');
 
@@ -822,7 +863,7 @@
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         statusToast.classList.add('hidden');
-      }, 2400);
+      }, 2600);
     }
 
     // Tab Switching
@@ -877,6 +918,44 @@
       const diffToMonday = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diffToMonday);
       return d;
+    }
+
+    // Backwards-Compatible Entry Breakdown Helper (New vs. Revision Pages)
+    function getEntryBreakdown(item) {
+      const total = Math.max(0, Number(item.pagesToday) || 0);
+      const cycle = Math.max(1, Number(item.readCycle) || 1);
+      // Full-book re-read passes (#2, #3...) count 100% toward revision volume
+      if (cycle >= 2) {
+        const extraMidRev = Math.max(0, Number(item.pagesRevised) || 0);
+        const passForward = item.pagesNew !== undefined
+          ? Math.max(0, Number(item.pagesNew) || 0)
+          : Math.max(0, total - extraMidRev);
+        return {
+          total,
+          newPages: 0,
+          revisedPages: total,
+          passForward,
+          extraMidRev,
+          cycle,
+          isFullReread: true
+        };
+      }
+      const rev = Math.min(total, Math.max(0, Number(item.pagesRevised) || 0));
+      const newP = Math.max(0, total - rev);
+      return {
+        total,
+        newPages: newP,
+        revisedPages: rev,
+        passForward: newP,
+        extraMidRev: rev,
+        cycle: 1,
+        isFullReread: false
+      };
+    }
+
+    function calcPct(part, whole) {
+      if (!whole || whole <= 0) return 0;
+      return Math.min(100, Math.round((part / whole) * 100));
     }
 
     // Status Indicator
@@ -934,6 +1013,7 @@
         localStorage.setItem(LOCAL_META_KEY, JSON.stringify({
           folders,
           bookCategories,
+          bookCycles,
           updatedAt: Date.now()
         }));
       } catch {}
@@ -947,6 +1027,7 @@
           isMeta: true,
           folders,
           bookCategories,
+          bookCycles,
           updatedAt: Date.now()
         }, { merge: true }).catch(() => {});
       }
@@ -1005,7 +1086,32 @@
       renderAll();
     }
 
-    // Book Aggregation Helper
+    function startBookReread(bookTitleStr, totalPagesVal, folderId) {
+      const key = (bookTitleStr || '').trim().toLowerCase();
+      if (!key) return;
+      const summary = getBookSummaries().get(key);
+      if (summary && !summary.isCurrentPassCompleted) {
+        showToast(`Already re-reading "${bookTitleStr}" (Read #${summary.activeCycle})`);
+        return;
+      }
+      const nextCycle = (summary ? summary.activeCycle : (Number(bookCycles[key]) || 1)) + 1;
+      bookCycles[key] = nextCycle;
+      syncMetaToCloud();
+      renderAll();
+
+      // Prefill the Today log form for Read #nextCycle from page 0
+      resetFormToCreate();
+      bookTitle.value = bookTitleStr;
+      totalPages.value = totalPagesVal;
+      bookFolderSelect.value = folderId || 'uncategorized';
+      handleBookTitleChange();
+      switchTab('today', false);
+      readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      pagesNew.focus();
+      showToast(`Started Re-read #${nextCycle} for "${bookTitleStr}"`);
+    }
+
+    // Book Aggregation Helper (Cycle-Aware + Revision Tracking)
     function getBookSummaries(excludeEntryId = '') {
       const map = new Map();
       const sorted = [...entries]
@@ -1017,44 +1123,81 @@
       for (const item of sorted) {
         const key = (item.bookTitle || '').trim().toLowerCase();
         if (!key) continue;
+        const br = getEntryBreakdown(item);
         const existing = map.get(key) || {
           key,
           title: item.bookTitle.trim(),
-          upToNow: 0,
           totalPages: item.totalPages || 0,
           todayPages: 0,
+          todayRevised: 0,
           loggedPages: 0,
+          revisedPages: 0,
           lastDate: item.date || '',
-          fallbackCategoryId: ''
+          lastCompletedDate: '',
+          fallbackCategoryId: '',
+          maxCycleInEntries: 1,
+          cycleMaxPage: {}
         };
         existing.title = item.bookTitle.trim();
-        existing.upToNow = Math.max(existing.upToNow, Number(item.pagesUpToNow) || 0);
         if (Number(item.totalPages) > 0) {
           existing.totalPages = Number(item.totalPages);
         }
-        existing.loggedPages += Math.max(0, Number(item.pagesToday) || 0);
+        existing.loggedPages += br.total;
+        existing.revisedPages += br.revisedPages;
         if (item.date === todayStr) {
-          existing.todayPages += Number(item.pagesToday) || 0;
+          existing.todayPages += br.total;
+          existing.todayRevised += br.revisedPages;
         }
         if (item.categoryId) {
           existing.fallbackCategoryId = item.categoryId;
         }
         existing.lastDate = item.date || existing.lastDate;
+        if (br.cycle > existing.maxCycleInEntries) {
+          existing.maxCycleInEntries = br.cycle;
+        }
+        const prevMax = existing.cycleMaxPage[br.cycle] || 0;
+        existing.cycleMaxPage[br.cycle] = Math.max(prevMax, Number(item.pagesUpToNow) || 0);
+        if (existing.totalPages > 0 && (Number(item.pagesUpToNow) || 0) >= existing.totalPages) {
+          existing.lastCompletedDate = item.date || existing.lastCompletedDate;
+        }
         map.set(key, existing);
       }
 
       for (const b of map.values()) {
         b.folderId = getBookFolderId(b.key, b.fallbackCategoryId);
-        b.isCompleted = b.totalPages > 0 && b.upToNow >= b.totalPages;
+        const storedCycle = Math.max(1, Number(bookCycles[b.key]) || 1);
+        b.activeCycle = Math.max(storedCycle, b.maxCycleInEntries);
+        b.upToNow = b.cycleMaxPage[b.activeCycle] || 0;
+
+        // Count how many full cycles reached totalPages
+        let completions = 0;
+        for (const maxP of Object.values(b.cycleMaxPage)) {
+          if (b.totalPages > 0 && maxP >= b.totalPages) {
+            completions++;
+          }
+        }
+        b.completions = completions;
+        b.hasEverCompleted = completions > 0;
+        b.isCurrentPassCompleted = b.totalPages > 0 && b.upToNow >= b.totalPages;
+        b.isRereading = b.hasEverCompleted && !b.isCurrentPassCompleted;
+        b.isCompleted = b.isCurrentPassCompleted;
+        b.revisionPct = calcPct(b.revisedPages, b.loggedPages);
       }
       return map;
     }
 
-    function getBookPreviousState(titleStr) {
+    function getBookCyclePreviousPage(titleStr, targetCycle = null) {
       const key = (titleStr || '').trim().toLowerCase();
       if (!key) return null;
       const summaries = getBookSummaries(editEntryId.value);
-      return summaries.get(key) || null;
+      const book = summaries.get(key);
+      if (!book) return null;
+      const cycle = targetCycle || book.activeCycle;
+      return {
+        ...book,
+        cycle,
+        upToNowForCycle: book.cycleMaxPage[cycle] || 0
+      };
     }
 
     // Populate Folder Dropdowns
@@ -1095,7 +1238,7 @@
         )
       ].join('');
       return `<select data-assign-folder="true" data-title="${escapeHtml(bookTitleStr)}" aria-label="Move book to folder"
-        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[11px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[130px] truncate">${opts}</select>`;
+        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[11px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[125px] truncate">${opts}</select>`;
     }
 
     // Color Picker for New Folder Drawer
@@ -1206,56 +1349,103 @@
       if (linked) {
         syncModeBadge.textContent = 'Linked';
         syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
-        syncModeHelp.textContent = 'Typing either field calculates the other.';
+        syncModeHelp.textContent = 'New pages & bookmark sync automatically; revision adds to today\'s total.';
       } else {
         syncModeBadge.textContent = 'Independent';
         syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300';
-        syncModeHelp.textContent = 'Edit both fields independently.';
+        syncModeHelp.textContent = 'Edit progress and page fields independently.';
       }
     }
 
-    function updateLivePreview() {
-      const t = parseInt(pagesToday.value, 10);
-      const u = parseInt(pagesUpToNow.value, 10);
-      const tot = parseInt(totalPages.value, 10);
+    function getActiveFormCycle() {
+      if (editReadCycle.value) return Math.max(1, parseInt(editReadCycle.value, 10) || 1);
+      const prev = getBookCyclePreviousPage(bookTitle.value);
+      return prev ? prev.cycle : 1;
+    }
 
-      if (!isNaN(u) && !isNaN(tot) && tot > 0) {
-        const pct = Math.min(100, Math.round((u / tot) * 100));
-        const todayPart = !isNaN(t) ? `+${t} pages today • ` : '';
-        livePreview.textContent = `Preview: ${todayPart}${u} / ${tot} pages total (${pct}%)`;
+    function updateLivePreview() {
+      const newVal = Math.max(0, parseInt(pagesNew.value, 10) || 0);
+      const revVal = Math.max(0, parseInt(pagesRevised.value, 10) || 0);
+      const upToVal = parseInt(pagesUpToNow.value, 10);
+      const totVal = parseInt(totalPages.value, 10);
+      const cycle = getActiveFormCycle();
+      const totalToday = newVal + revVal;
+
+      if (totalToday > 0 || (!isNaN(upToVal) && !isNaN(totVal) && totVal > 0)) {
+        const effectiveRev = cycle >= 2 ? totalToday : revVal;
+        const revPct = calcPct(effectiveRev, totalToday);
+        const bookPct = (!isNaN(upToVal) && !isNaN(totVal) && totVal > 0)
+          ? ` • Page ${upToVal} / ${totVal} (${calcPct(upToVal, totVal)}%)`
+          : '';
+
+        if (cycle >= 2) {
+          livePreview.textContent = `Re-read #${cycle}: +${totalToday} pages today (100% revision)${bookPct}`;
+        } else if (revVal > 0) {
+          livePreview.textContent = `Total today: ${totalToday}p (${newVal} new + ${revVal} rev • ${revPct}% revision)${bookPct}`;
+        } else {
+          livePreview.textContent = `Total today: +${totalToday} new pages${bookPct}`;
+        }
       } else {
-        livePreview.textContent = 'Enter pages above to preview session progress.';
+        livePreview.textContent = 'Enter new or revision pages above to preview session progress.';
       }
     }
 
     function handleBookTitleChange() {
-      const prev = getBookPreviousState(bookTitle.value);
+      const targetCycle = editReadCycle.value ? parseInt(editReadCycle.value, 10) : null;
+      const prev = getBookCyclePreviousPage(bookTitle.value, targetCycle);
+
       if (prev) {
-        previousProgressHint.textContent = `Previously at p.${prev.upToNow} / ${prev.totalPages}`;
+        previousProgressHint.textContent = `At p.${prev.upToNowForCycle} / ${prev.totalPages}`;
         previousProgressHint.classList.remove('hidden');
+
+        if (prev.cycle >= 2) {
+          readCycleBadge.textContent = `Re-read #${prev.cycle}`;
+          readCycleBadge.classList.remove('hidden');
+          pagesNewLabel.textContent = `Pass #${prev.cycle} Pages`;
+        } else {
+          readCycleBadge.classList.add('hidden');
+          pagesNewLabel.textContent = 'New Pages Today';
+        }
+
         if (!totalPages.value || !editEntryId.value) {
           totalPages.value = prev.totalPages;
         }
         if (bookFolderSelect.value !== '__new__') {
           bookFolderSelect.value = prev.folderId || 'uncategorized';
         }
-        if (autoSyncToggle.checked && pagesToday.value !== '') {
-          const todayVal = Math.max(0, parseInt(pagesToday.value, 10) || 0);
-          pagesUpToNow.value = prev.upToNow + todayVal;
+        if (autoSyncToggle.checked && pagesNew.value !== '') {
+          const forwardVal = Math.max(0, parseInt(pagesNew.value, 10) || 0);
+          pagesUpToNow.value = prev.upToNowForCycle + forwardVal;
         }
       } else {
         previousProgressHint.classList.add('hidden');
+        readCycleBadge.classList.add('hidden');
+        pagesNewLabel.textContent = 'New Pages Today';
       }
       updateLivePreview();
     }
 
-    pagesToday.addEventListener('input', () => {
+    pagesNew.addEventListener('input', () => {
       if (autoSyncToggle.checked) {
-        const prev = getBookPreviousState(bookTitle.value);
-        const basePage = prev ? prev.upToNow : 0;
-        if (pagesToday.value !== '') {
-          const todayVal = Math.max(0, parseInt(pagesToday.value, 10) || 0);
-          pagesUpToNow.value = basePage + todayVal;
+        const targetCycle = editReadCycle.value ? parseInt(editReadCycle.value, 10) : null;
+        const prev = getBookCyclePreviousPage(bookTitle.value, targetCycle);
+        const basePage = prev ? prev.upToNowForCycle : 0;
+        if (pagesNew.value !== '') {
+          const forwardVal = Math.max(0, parseInt(pagesNew.value, 10) || 0);
+          pagesUpToNow.value = basePage + forwardVal;
+        }
+      }
+      updateLivePreview();
+    });
+
+    pagesRevised.addEventListener('input', () => {
+      // If user logs pure mid-book revision without typing new pages, keep bookmark parked cleanly
+      if (autoSyncToggle.checked && pagesUpToNow.value === '') {
+        const targetCycle = editReadCycle.value ? parseInt(editReadCycle.value, 10) : null;
+        const prev = getBookCyclePreviousPage(bookTitle.value, targetCycle);
+        if (prev) {
+          pagesUpToNow.value = prev.upToNowForCycle;
+          if (pagesNew.value === '') pagesNew.value = '0';
         }
       }
       updateLivePreview();
@@ -1263,11 +1453,12 @@
 
     pagesUpToNow.addEventListener('input', () => {
       if (autoSyncToggle.checked) {
-        const prev = getBookPreviousState(bookTitle.value);
-        const basePage = prev ? prev.upToNow : 0;
+        const targetCycle = editReadCycle.value ? parseInt(editReadCycle.value, 10) : null;
+        const prev = getBookCyclePreviousPage(bookTitle.value, targetCycle);
+        const basePage = prev ? prev.upToNowForCycle : 0;
         if (pagesUpToNow.value !== '') {
           const upToVal = Math.max(0, parseInt(pagesUpToNow.value, 10) || 0);
-          pagesToday.value = Math.max(0, upToVal - basePage);
+          pagesNew.value = Math.max(0, upToVal - basePage);
         }
       }
       updateLivePreview();
@@ -1280,7 +1471,6 @@
 
     // Save / Update Operations (Offline-Safe, No Delete Functionality)
     function saveEntryToStore(entryObj, existingId = '') {
-      // Update book's folder mapping if chosen
       const key = (entryObj.bookTitle || '').trim().toLowerCase();
       if (key && entryObj.categoryId) {
         if (entryObj.categoryId === 'uncategorized') {
@@ -1324,6 +1514,7 @@
     // Form Submit & Edit Reset
     function resetFormToCreate() {
       editEntryId.value = '';
+      editReadCycle.value = '';
       formHeading.textContent = 'Log Reading Session';
       submitBtn.textContent = 'Save Reading Entry';
       cancelEditBtn.classList.add('hidden');
@@ -1332,10 +1523,13 @@
       entryDate.value = getTodayISO();
       bookTitle.value = '';
       bookFolderSelect.value = 'uncategorized';
-      pagesToday.value = '';
+      pagesNew.value = '';
+      pagesRevised.value = '';
       pagesUpToNow.value = '';
       totalPages.value = '';
       previousProgressHint.classList.add('hidden');
+      readCycleBadge.classList.add('hidden');
+      pagesNewLabel.textContent = 'New Pages Today';
       updateLivePreview();
     }
 
@@ -1347,16 +1541,21 @@
 
       const dateVal = entryDate.value.trim();
       const titleVal = bookTitle.value.trim();
-      const todayVal = parseInt(pagesToday.value, 10);
+      const newVal = pagesNew.value.trim() === '' ? 0 : parseInt(pagesNew.value, 10);
+      const revVal = pagesRevised.value.trim() === '' ? 0 : parseInt(pagesRevised.value, 10);
       const upToVal = parseInt(pagesUpToNow.value, 10);
       const totalVal = parseInt(totalPages.value, 10);
 
       if (!dateVal) return showFormError('Please select a date.');
       if (!titleVal) return showFormError('Please enter the book title.');
-      if (isNaN(todayVal) || todayVal < 0) return showFormError('Pages read today must be 0 or greater.');
-      if (isNaN(upToVal) || upToVal < 0) return showFormError('Pages read up to now must be 0 or greater.');
+      if (isNaN(newVal) || newVal < 0) return showFormError('New pages must be 0 or greater.');
+      if (isNaN(revVal) || revVal < 0) return showFormError('Revision pages must be 0 or greater.');
+      if (pagesNew.value.trim() === '' && pagesRevised.value.trim() === '') {
+        return showFormError('Enter either New Pages or Revision Pages.');
+      }
+      if (isNaN(upToVal) || upToVal < 0) return showFormError('Up To Now page must be 0 or greater.');
       if (isNaN(totalVal) || totalVal < 1) return showFormError('Total pages in the book must be at least 1.');
-      if (upToVal > totalVal) return showFormError(`Pages read up to now (${upToVal}) cannot exceed total pages (${totalVal}).`);
+      if (upToVal > totalVal) return showFormError(`Up To Now (${upToVal}) cannot exceed total pages (${totalVal}).`);
 
       let chosenFolderId = bookFolderSelect.value;
       if (chosenFolderId === '__new__') {
@@ -1366,11 +1565,17 @@
       }
 
       const existingId = editEntryId.value;
+      const cycle = getActiveFormCycle();
+      const totalToday = newVal + revVal;
+
       saveEntryToStore({
         date: dateVal,
         bookTitle: titleVal,
         categoryId: chosenFolderId || 'uncategorized',
-        pagesToday: todayVal,
+        readCycle: cycle,
+        pagesNew: newVal,
+        pagesRevised: revVal,
+        pagesToday: totalToday,
         pagesUpToNow: upToVal,
         totalPages: totalVal
       }, existingId);
@@ -1384,7 +1589,7 @@
       formError.classList.remove('hidden');
     }
 
-    // Render Dashboard Stats
+    // Render Dashboard Stats (Includes Revision % subtitles when present)
     function renderStats() {
       const now = new Date();
       const todayStr = getTodayISO();
@@ -1396,44 +1601,62 @@
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
 
-      let todaySum = 0;
-      let weekSum = 0;
-      let monthSum = 0;
+      let todaySum = 0, todayRev = 0;
+      let weekSum = 0, weekRev = 0;
+      let monthSum = 0, monthRev = 0;
 
       for (const item of entries) {
-        const pToday = Number(item.pagesToday) || 0;
+        const br = getEntryBreakdown(item);
         if (item.date === todayStr) {
-          todaySum += pToday;
+          todaySum += br.total;
+          todayRev += br.revisedPages;
         }
         const dt = parseLocalDate(item.date);
         if (dt) {
           if (dt >= weekStart && dt <= weekEnd) {
-            weekSum += pToday;
+            weekSum += br.total;
+            weekRev += br.revisedPages;
           }
           if (dt.getFullYear() === currentYear && dt.getMonth() === currentMonth) {
-            monthSum += pToday;
+            monthSum += br.total;
+            monthRev += br.revisedPages;
           }
         }
       }
 
       const bookMap = getBookSummaries();
-      let completedCount = 0;
+      let uniqueCompleted = 0;
+      let totalCompletions = 0;
       for (const b of bookMap.values()) {
-        if (b.isCompleted) completedCount++;
+        if (b.hasEverCompleted) uniqueCompleted++;
+        totalCompletions += b.completions;
       }
 
       statToday.textContent = todaySum.toLocaleString();
-      statTodayDate.textContent = now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      statTodaySub.textContent = todayRev > 0
+        ? `${todayRev} rev (${calcPct(todayRev, todaySum)}%)`
+        : now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+
       statWeek.textContent = weekSum.toLocaleString();
+      statWeekSub.textContent = weekRev > 0
+        ? `${weekRev} rev (${calcPct(weekRev, weekSum)}%)`
+        : 'Mon – Sun';
+
       statMonth.textContent = monthSum.toLocaleString();
-      statMonthName.textContent = now.toLocaleDateString(undefined, { month: 'long' });
+      statMonthSub.textContent = monthRev > 0
+        ? `${monthRev} rev (${calcPct(monthRev, monthSum)}%)`
+        : now.toLocaleDateString(undefined, { month: 'long' });
+
       statBooks.textContent = bookMap.size.toLocaleString();
-      statCompleted.textContent = completedCount.toLocaleString();
+      statCompleted.textContent = uniqueCompleted.toLocaleString();
+      statCompletedSub.textContent = totalCompletions > uniqueCompleted
+        ? `${totalCompletions} total reads`
+        : 'Finished books';
     }
 
-    // Shared Active Book Card Builder (used in Today & Folders -> Active)
+    // Shared Active Book Card Builder (supports Re-read #2 badge & revision tally)
     function buildActiveBookCardHtml(b, showFolderPicker = false) {
-      const pct = b.totalPages > 0 ? Math.min(100, Math.round((b.upToNow / b.totalPages) * 100)) : 0;
+      const pct = b.totalPages > 0 ? calcPct(b.upToNow, b.totalPages) : 0;
       const remaining = Math.max(0, b.totalPages - b.upToNow);
       const folder = getFolderById(b.folderId);
 
@@ -1442,10 +1665,16 @@
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug truncate">${escapeHtml(b.title)}</h3>
-                <div class="flex items-center gap-1.5 mt-1">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
-                  <span class="text-[11px] text-[#A89D91] truncate">${escapeHtml(folder.name)}</span>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug truncate">${escapeHtml(b.title)}</h3>
+                  ${b.activeCycle >= 2 ? `<span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">Read #${b.activeCycle}</span>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
+                  <span class="inline-flex items-center gap-1.5 text-[11px] text-[#A89D91]">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
+                    ${escapeHtml(folder.name)}
+                  </span>
+                  ${b.revisedPages > 0 ? `<span class="text-[10px] text-[#8FC6AF]">&bull; ${b.revisedPages}p rev (${b.revisionPct}%)</span>` : ''}
                 </div>
               </div>
               <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>
@@ -1457,7 +1686,7 @@
                 <span>${remaining} pages left</span>
               </div>
               <div class="w-full h-2 bg-[#2E2823] rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300 bg-[#965D36]" style="width: ${pct}%"></div>
+                <div class="h-full rounded-full transition-all duration-300 ${b.activeCycle >= 2 ? 'bg-[#3E6B5A]' : 'bg-[#965D36]'}" style="width: ${pct}%"></div>
               </div>
             </div>
           </div>
@@ -1470,9 +1699,9 @@
               }
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+              <button type="button" data-action="quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}" data-cycle="${b.activeCycle}"
                 class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#F3EDE4] transition">
-                Update Page
+                Update
               </button>
               <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
                 class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#965D36] hover:bg-[#7E4C2B] text-[#FAF4EC] transition">
@@ -1481,13 +1710,16 @@
             </div>
           </div>
 
-          <!-- Inline Quick Page Updater -->
-          <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32]">
-            <div class="flex items-center gap-2">
+          <!-- Inline Quick Page Updater (with optional Revision Pages box) -->
+          <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32] space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-[11px] text-[#A89D91]">Page:</label>
               <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
-                class="quick-page-input w-24 rounded-lg border border-[#423A32] bg-[#292420] px-2.5 py-1 text-xs text-[#F3EDE4]" />
-              <span class="text-[11px] text-[#A89D91]">/ ${b.totalPages}</span>
-              <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+                class="quick-page-input w-20 rounded-lg border border-[#423A32] bg-[#292420] px-2 py-1 text-xs text-[#F3EDE4]" />
+              <label class="text-[11px] text-[#9BCBB6]">Rev:</label>
+              <input type="number" min="0" value="0" placeholder="0"
+                class="quick-rev-input w-16 rounded-lg border border-[#354E44] bg-[#1D2723] px-2 py-1 text-xs text-[#E4EFE9]" />
+              <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}" data-cycle="${b.activeCycle}"
                 class="ml-auto px-3 py-1 rounded-lg bg-[#2E6F40] text-white text-xs font-semibold hover:opacity-90">
                 Save
               </button>
@@ -1497,27 +1729,38 @@
       `;
     }
 
-    // Compact Completed Single-Row Card Builder (scales cleanly to 50+ books)
+    // Compact Completed Single-Row Card Builder (keeps finished books permanently in Completed even during re-reads)
     function buildCompletedRowHtml(b) {
       const folder = getFolderById(b.folderId);
+      const countBadge = b.completions > 1
+        ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">${b.completions}&times; read</span>`
+        : (b.isRereading
+          ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">1&times; read</span>`
+          : `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Done</span>`);
+
+      const finishedDate = b.lastCompletedDate || b.lastDate;
+      const rightActionHtml = b.isRereading
+        ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#274036]/70 text-[#A8D5C2] border border-[#3B6253]/70">Re-reading #${b.activeCycle}</span>`
+        : `<button type="button" data-action="start-reread" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#274036] hover:bg-[#315447] text-[#C8E6D8] border border-[#3B6253] transition">
+            Re-read
+          </button>`;
+
       return `
         <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 px-3.5 py-2.5 bg-[#1F1B18] border border-[#322C26] rounded-xl hover:bg-[#25201C] transition">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
               <p class="font-editorial text-base font-bold text-[#F3EDE4] truncate">${escapeHtml(b.title)}</p>
-              <span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Done</span>
+              ${countBadge}
             </div>
             <p class="text-[11px] text-[#A89D91] mt-0.5 pl-4">
-              ${b.totalPages} pages &bull; Finished ${formatDisplayDate(b.lastDate)}
+              ${b.totalPages}p &bull; Finished ${formatDisplayDate(finishedDate)}${b.revisedPages > 0 ? ` &bull; <span class="text-[#8FC6AF]">${b.revisedPages}p rev</span>` : ''}
             </p>
           </div>
-          <div class="flex items-center gap-2 shrink-0 pl-4 sm:pl-0">
+          <div class="flex items-center gap-1.5 shrink-0 pl-4 sm:pl-0">
             ${buildInlineFolderSelectHtml(b.title, b.folderId)}
-            <button type="button" data-action="prefill-log" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#2E2823] hover:bg-[#3D352E] text-[#E0A77B] transition">
-              + Log
-            </button>
+            ${rightActionHtml}
           </div>
         </div>
       `;
@@ -1532,7 +1775,7 @@
         .map(b => `<option value="${escapeHtml(b.title)}"></option>`)
         .join('');
 
-      const activeBooks = allBooks.filter(b => !b.isCompleted);
+      const activeBooks = allBooks.filter(b => !b.isCurrentPassCompleted);
       if (activeBooks.length === 0) {
         todayActiveBooksGrid.innerHTML = '';
         todayActiveEmpty.classList.remove('hidden');
@@ -1550,7 +1793,6 @@
       const bookMap = getBookSummaries();
       const allBooks = Array.from(bookMap.values()).sort((a, b) => (b.lastDate || '').localeCompare(a.lastDate || ''));
 
-      // Count books & pages per folder
       const folderCounts = new Map();
       let uncatCount = 0;
       for (const b of allBooks) {
@@ -1561,7 +1803,6 @@
         }
       }
 
-      // Ensure selectedFolderId is valid
       if (selectedFolderId !== 'all' && selectedFolderId !== 'uncategorized' && !folders.some(f => f.id === selectedFolderId)) {
         selectedFolderId = 'all';
       }
@@ -1588,7 +1829,6 @@
         `;
       }).join('');
 
-      // Selected Folder Bar (show summary + Rename for custom folders)
       renameFolderDrawer.classList.add('hidden');
       if (selectedFolderId === 'all') {
         selectedFolderBar.classList.add('hidden');
@@ -1602,14 +1842,15 @@
         renameFolderControls.classList.toggle('hidden', selectedFolderId === 'uncategorized');
       }
 
-      // Filter books by selected folder
       const folderFiltered = allBooks.filter(b => {
         if (selectedFolderId === 'all') return true;
         return b.folderId === selectedFolderId;
       });
 
-      const activeInFolder = folderFiltered.filter(b => !b.isCompleted);
-      const completedInFolder = folderFiltered.filter(b => b.isCompleted);
+      const activeInFolder = folderFiltered.filter(b => !b.isCurrentPassCompleted);
+      const completedInFolder = folderFiltered
+        .filter(b => b.hasEverCompleted)
+        .sort((a, b) => (b.lastCompletedDate || b.lastDate || '').localeCompare(a.lastCompletedDate || a.lastDate || ''));
 
       shelfTabActive.textContent = `Active (${activeInFolder.length})`;
       shelfTabCompleted.textContent = `Completed (${completedInFolder.length})`;
@@ -1621,7 +1862,6 @@
           : 'shelf-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
       });
 
-      // Apply search inside active or completed shelf
       const q = bookSearchInput.value.trim().toLowerCase();
       const targetList = (activeShelf === 'active' ? activeInFolder : completedInFolder).filter(b =>
         !q || b.title.toLowerCase().includes(q)
@@ -1635,8 +1875,8 @@
         libraryEmptySub.textContent = q
           ? 'No books matched your search.'
           : (activeShelf === 'active'
-            ? 'Books in progress will show here. Move books using their folder selector.'
-            : 'Once a book reaches 100%, it automatically moves into this Completed shelf.');
+            ? 'Books in progress (and active re-reads) appear here.'
+            : 'Once a book reaches 100%, it moves here where you can start a Re-read anytime.');
         return;
       }
 
@@ -1684,7 +1924,7 @@
       renderFoldersAndLibrary();
     });
 
-    // Shared Book Card Action Handler (Today + Folders Library)
+    // Shared Book Card Action Handler
     function handleBookContainerClick(e) {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
@@ -1693,6 +1933,7 @@
       const total = parseInt(btn.dataset.total, 10) || 1;
       const current = parseInt(btn.dataset.current, 10) || 0;
       const folderId = btn.dataset.folder || 'uncategorized';
+      const cycle = Math.max(1, parseInt(btn.dataset.cycle, 10) || 1);
 
       if (action === 'prefill-log') {
         resetFormToCreate();
@@ -1702,7 +1943,9 @@
         handleBookTitleChange();
         switchTab('today', false);
         readingForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        pagesToday.focus();
+        pagesNew.focus();
+      } else if (action === 'start-reread') {
+        startBookReread(title, total, folderId);
       } else if (action === 'quick-update') {
         const card = btn.closest('.book-card');
         const panel = card.querySelector('.quick-update-panel');
@@ -1712,22 +1955,28 @@
         }
       } else if (action === 'save-quick-update') {
         const card = btn.closest('.book-card');
-        const input = card.querySelector('.quick-page-input');
-        const newPage = parseInt(input.value, 10);
+        const pageInput = card.querySelector('.quick-page-input');
+        const revInput = card.querySelector('.quick-rev-input');
+        const newPage = parseInt(pageInput.value, 10);
+        const revPages = Math.max(0, parseInt(revInput.value, 10) || 0);
         if (isNaN(newPage) || newPage < 0 || newPage > total) {
           alert(`Please enter a page number between 0 and ${total}.`);
           return;
         }
-        const diff = Math.max(0, newPage - current);
+        const forwardDiff = Math.max(0, newPage - current);
+        const totalSession = forwardDiff + revPages;
         saveEntryToStore({
           date: getTodayISO(),
           bookTitle: title,
           categoryId: folderId,
-          pagesToday: diff,
+          readCycle: cycle,
+          pagesNew: forwardDiff,
+          pagesRevised: revPages,
+          pagesToday: totalSession,
           pagesUpToNow: newPage,
           totalPages: total
         });
-        showToast(newPage >= total ? `Completed "${title}"!` : `Updated "${title}" to p.${newPage}`);
+        showToast(newPage >= total ? `Completed "${title}"!` : `Saved +${totalSession}p for "${title}"`);
       }
     }
 
@@ -1745,7 +1994,7 @@
     libraryBooksContainer.addEventListener('click', handleBookContainerClick);
     libraryBooksContainer.addEventListener('change', handleBookFolderChange);
 
-    // Render Reading History (10-Entry Limit + Show More + Edit Only)
+    // Render Reading History (10-Entry Limit + Revision Tags + Edit Only)
     function renderHistory() {
       const q = searchInput.value.trim().toLowerCase();
       const folderFilter = historyFolderFilter.value || 'all';
@@ -1767,6 +2016,9 @@
         }
         if (sortMode === 'today-desc') {
           return (b.pagesToday || 0) - (a.pagesToday || 0) || (b.date || '').localeCompare(a.date || '');
+        }
+        if (sortMode === 'rev-desc') {
+          return getEntryBreakdown(b).revisedPages - getEntryBreakdown(a).revisedPages || (b.date || '').localeCompare(a.date || '');
         }
         if (sortMode === 'progress-desc') {
           const pctA = a.totalPages ? a.pagesUpToNow / a.totalPages : 0;
@@ -1790,21 +2042,33 @@
       const visible = filtered.slice(0, historyVisibleLimit);
 
       historyTableBody.innerHTML = visible.map(item => {
-        const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        const br = getEntryBreakdown(item);
+        const pct = item.totalPages > 0 ? calcPct(item.pagesUpToNow, item.totalPages) : 0;
         const key = (item.bookTitle || '').trim().toLowerCase();
         const folder = getFolderById(getBookFolderId(key, item.categoryId));
+
+        const revBadge = br.isFullReread
+          ? `<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
+          : (br.revisedPages > 0
+            ? `<span class="block text-[10px] text-[#8FC6AF] font-medium">${br.revisedPages}p rev (${calcPct(br.revisedPages, br.total)}%)</span>`
+            : '');
 
         return `
           <tr class="hover:bg-[#292420]/80 transition">
             <td class="py-3 px-3 whitespace-nowrap text-xs text-[#A89D91]">${formatDisplayDate(item.date)}</td>
             <td class="py-3 px-3">
-              <p class="font-medium text-[#F3EDE4]">${escapeHtml(item.bookTitle)}</p>
+              <p class="font-medium text-[#F3EDE4]">
+                ${escapeHtml(item.bookTitle)}${br.isFullReread ? revBadge : ''}
+              </p>
               <span class="inline-flex items-center gap-1 text-[10px] text-[#A89D91]">
                 <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${folder.color};"></span>
                 ${escapeHtml(folder.name)}
               </span>
             </td>
-            <td class="py-3 px-3 text-right font-semibold text-[#D99563]">+${item.pagesToday}</td>
+            <td class="py-3 px-3 text-right">
+              <span class="font-semibold text-[#D99563]">+${br.total}</span>
+              ${!br.isFullReread ? revBadge : '<span class="block text-[10px] text-[#8FC6AF] font-medium">100% rev</span>'}
+            </td>
             <td class="py-3 px-3 text-right font-medium text-[#F3EDE4]">${item.pagesUpToNow}</td>
             <td class="py-3 px-3 text-right text-[#A89D91]">${item.totalPages}</td>
             <td class="py-3 px-3 text-right">
@@ -1818,15 +2082,25 @@
       }).join('');
 
       historyMobileList.innerHTML = visible.map(item => {
-        const pct = item.totalPages > 0 ? Math.min(100, Math.round((item.pagesUpToNow / item.totalPages) * 100)) : 0;
+        const br = getEntryBreakdown(item);
+        const pct = item.totalPages > 0 ? calcPct(item.pagesUpToNow, item.totalPages) : 0;
         const key = (item.bookTitle || '').trim().toLowerCase();
         const folder = getFolderById(getBookFolderId(key, item.categoryId));
+
+        const revPill = br.isFullReread
+          ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
+          : (br.revisedPages > 0
+            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">${br.revisedPages}p rev</span>`
+            : '');
 
         return `
           <div class="border border-[#322C26] rounded-xl p-3.5 bg-[#292420] space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-semibold text-sm text-[#F3EDE4] truncate">${escapeHtml(item.bookTitle)}</p>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="font-semibold text-sm text-[#F3EDE4] truncate">${escapeHtml(item.bookTitle)}</p>
+                  ${revPill}
+                </div>
                 <p class="text-[11px] text-[#A89D91] flex items-center gap-1.5 mt-0.5">
                   <span>${formatDisplayDate(item.date)}</span>
                   <span>&bull;</span>
@@ -1837,8 +2111,8 @@
               <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold ${pct >= 100 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-[#1F1B18] text-[#F3EDE4]'}">${pct}%</span>
             </div>
             <div class="flex items-center justify-between text-xs pt-1 border-t border-[#322C26]">
-              <div class="space-x-3">
-                <span class="font-semibold text-[#D99563]">+${item.pagesToday} today</span>
+              <div class="space-x-2.5">
+                <span class="font-semibold text-[#D99563]">+${br.total} today</span>
                 <span class="text-[#A89D91]">Page <strong class="text-[#F3EDE4]">${item.pagesUpToNow}</strong> / ${item.totalPages}</span>
               </div>
               <div>
@@ -1849,7 +2123,6 @@
         `;
       }).join('');
 
-      // Pagination bar
       if (filtered.length > 10) {
         historyPaginationWrap.classList.remove('hidden');
         historyShowingLabel.textContent = `Showing ${visible.length} of ${filtered.length} entries`;
@@ -1873,17 +2146,20 @@
       const target = entries.find(item => item.id === id);
       if (!target) return;
 
+      const br = getEntryBreakdown(target);
       const key = (target.bookTitle || '').trim().toLowerCase();
       const folderId = getBookFolderId(key, target.categoryId);
 
       editEntryId.value = target.id;
+      editReadCycle.value = String(br.cycle);
       formHeading.textContent = 'Edit Reading Entry';
       submitBtn.textContent = 'Update Entry';
       cancelEditBtn.classList.remove('hidden');
       entryDate.value = target.date;
       bookTitle.value = target.bookTitle;
       bookFolderSelect.value = folderId;
-      pagesToday.value = target.pagesToday;
+      pagesNew.value = String(br.passForward);
+      pagesRevised.value = br.extraMidRev > 0 ? String(br.extraMidRev) : '';
       pagesUpToNow.value = target.pagesUpToNow;
       totalPages.value = target.totalPages;
       handleBookTitleChange();
@@ -1916,12 +2192,12 @@
     });
 
     // =========================================================================
-    // READING ACTIVITY CALENDAR & PERIOD COMPARISON (DAYS / MONTHS / YEARS)
+    // READING & REVISION ACTIVITY CALENDAR (DAYS / MONTHS / YEARS)
     // =========================================================================
     function buildActivityAggregates() {
-      const byDay = new Map();
-      const byMonth = new Map();
-      const byYear = new Map();
+      const byDay = new Map();   // 'YYYY-MM-DD' -> { total, newPages, revised, books: Map(title -> { total, revised }) }
+      const byMonth = new Map(); // 'YYYY-MM' -> { total, newPages, revised, activeDays: Set, revDays: Set }
+      const byYear = new Map();  // 'YYYY' -> { total, newPages, revised, activeDays: Set, revDays: Set }
 
       const currentYr = new Date().getFullYear();
       let minYear = currentYr - 3;
@@ -1930,7 +2206,7 @@
       for (const item of entries) {
         const dt = parseLocalDate(item.date);
         if (!dt) continue;
-        const pages = Math.max(0, Number(item.pagesToday) || 0);
+        const br = getEntryBreakdown(item);
         const y = dt.getFullYear();
         const m = dt.getMonth();
         const dKey = item.date;
@@ -1940,29 +2216,43 @@
         if (y < minYear) minYear = y;
         if (y > maxYear) maxYear = y;
 
+        // Day aggregate
         if (!byDay.has(dKey)) {
-          byDay.set(dKey, { pages: 0, books: new Map() });
+          byDay.set(dKey, { total: 0, newPages: 0, revised: 0, books: new Map() });
         }
         const dayObj = byDay.get(dKey);
-        dayObj.pages += pages;
+        dayObj.total += br.total;
+        dayObj.newPages += br.newPages;
+        dayObj.revised += br.revisedPages;
         const bName = (item.bookTitle || '').trim();
         if (bName) {
-          dayObj.books.set(bName, (dayObj.books.get(bName) || 0) + pages);
+          const prevB = dayObj.books.get(bName) || { total: 0, revised: 0 };
+          prevB.total += br.total;
+          prevB.revised += br.revisedPages;
+          dayObj.books.set(bName, prevB);
         }
 
+        // Month aggregate
         if (!byMonth.has(mKey)) {
-          byMonth.set(mKey, { pages: 0, activeDays: new Set() });
+          byMonth.set(mKey, { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() });
         }
         const monthObj = byMonth.get(mKey);
-        monthObj.pages += pages;
-        if (pages > 0) monthObj.activeDays.add(dKey);
+        monthObj.total += br.total;
+        monthObj.newPages += br.newPages;
+        monthObj.revised += br.revisedPages;
+        if (br.total > 0) monthObj.activeDays.add(dKey);
+        if (br.revisedPages > 0) monthObj.revDays.add(dKey);
 
+        // Year aggregate
         if (!byYear.has(yKey)) {
-          byYear.set(yKey, { pages: 0, activeDays: new Set() });
+          byYear.set(yKey, { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() });
         }
         const yearObj = byYear.get(yKey);
-        yearObj.pages += pages;
-        if (pages > 0) yearObj.activeDays.add(dKey);
+        yearObj.total += br.total;
+        yearObj.newPages += br.newPages;
+        yearObj.revised += br.revisedPages;
+        if (br.total > 0) yearObj.activeDays.add(dKey);
+        if (br.revisedPages > 0) yearObj.revDays.add(dKey);
       }
 
       return { byDay, byMonth, byYear, minYear, maxYear };
@@ -1977,17 +2267,62 @@
       return 4;
     }
 
-    function updateCalendarModeButtons() {
+    function updateCalendarHeaderControls() {
       calModeBtns.forEach(btn => {
         const active = btn.dataset.calMode === calMode;
         btn.className = active
           ? 'cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#2E2823] text-[#F3EDE4] border border-[#453C34]'
           : 'cal-mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
       });
+
+      calMetricBtns.forEach(btn => {
+        const active = btn.dataset.calMetric === calMetric;
+        const isRevMetric = btn.dataset.calMetric !== 'total';
+        if (active) {
+          btn.className = isRevMetric
+            ? 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#274036] text-[#D2E0D9] border border-[#3B6253]'
+            : 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#2E2823] text-[#E0A77B] border border-[#4A3D33]';
+        } else {
+          btn.className = 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+        }
+      });
+
+      const isRevMode = calMetric !== 'total';
+      const prefix = isRevMode ? 'rev' : 'heat';
+      calLegendSwatches.innerHTML = `
+        <span>${calMetric === 'rev-pct' ? '0%' : 'Less'}</span>
+        <span class="w-3.5 h-3.5 rounded ${prefix}-0 border inline-block"></span>
+        <span class="w-3.5 h-3.5 rounded ${prefix}-1 border inline-block"></span>
+        <span class="w-3.5 h-3.5 rounded ${prefix}-2 border inline-block"></span>
+        <span class="w-3.5 h-3.5 rounded ${prefix}-3 border inline-block"></span>
+        <span class="w-3.5 h-3.5 rounded ${prefix}-4 border inline-block"></span>
+        <span>${calMetric === 'rev-pct' ? '100%' : 'More'}</span>
+      `;
+
+      if (calMetric === 'total') {
+        calMetricHint.textContent = 'Sage dot marks periods with revision';
+      } else if (calMetric === 'rev-pages') {
+        calMetricHint.textContent = 'Shaded by revised / re-read pages';
+      } else {
+        calMetricHint.textContent = 'Shaded by % of reading spent revising';
+      }
+    }
+
+    function updatePeriodSplitBar(totalP, newP, revP) {
+      const newPct = totalP > 0 ? calcPct(newP, totalP) : 0;
+      const revPct = totalP > 0 ? (100 - newPct) : 0;
+      // If revP > 0, keep exact revPct calculation
+      const exactRevPct = calcPct(revP, totalP);
+      const exactNewPct = totalP > 0 ? Math.max(0, 100 - exactRevPct) : 0;
+
+      calNewRatioLabel.textContent = `New: ${newP.toLocaleString()}p (${exactNewPct}%)`;
+      calRevRatioLabel.textContent = `Revision: ${revP.toLocaleString()}p (${exactRevPct}%)`;
+      calNewRatioBar.style.width = `${exactNewPct}%`;
+      calRevRatioBar.style.width = `${exactRevPct}%`;
     }
 
     function renderActivityCalendar() {
-      updateCalendarModeButtons();
+      updateCalendarHeaderControls();
       const agg = buildActivityAggregates();
       const todayISO = getTodayISO();
 
@@ -2003,22 +2338,39 @@
 
     function renderDaysCalendar(agg, todayISO) {
       const mKey = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
-      const monthStats = agg.byMonth.get(mKey) || { pages: 0, activeDays: new Set() };
+      const monthStats = agg.byMonth.get(mKey) || { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() };
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const firstDayObj = new Date(calYear, calMonth, 1);
       const startOffset = (firstDayObj.getDay() + 6) % 7;
 
-      let monthMaxDay = 0;
+      let monthMaxTotal = 0;
+      let monthMaxRev = 0;
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        const p = (agg.byDay.get(iso)?.pages) || 0;
-        if (p > monthMaxDay) monthMaxDay = p;
+        const info = agg.byDay.get(iso);
+        if (info) {
+          if (info.total > monthMaxTotal) monthMaxTotal = info.total;
+          if (info.revised > monthMaxRev) monthMaxRev = info.revised;
+        }
       }
-      const scaleMax = Math.max(40, monthMaxDay);
+
+      const scaleTotal = Math.max(40, monthMaxTotal);
+      const scaleRev = Math.max(20, monthMaxRev);
+      const revPctMonth = calcPct(monthStats.revised, monthStats.total);
 
       calPeriodTitle.textContent = `${MONTH_NAMES[calMonth]} ${calYear}`;
-      calPeriodSubtitle.textContent = `${monthStats.pages.toLocaleString()} pages across ${monthStats.activeDays.size} active ${monthStats.activeDays.size === 1 ? 'day' : 'days'}`;
-      calScaleNote.textContent = `Daily shading scaled to ${scaleMax} pages max in ${MONTH_SHORT[calMonth]}.`;
+      if (calMetric === 'total') {
+        calPeriodSubtitle.textContent = `${monthStats.total.toLocaleString()}p across ${monthStats.activeDays.size} active ${monthStats.activeDays.size === 1 ? 'day' : 'days'}`;
+        calScaleNote.textContent = `Daily shading scaled to ${scaleTotal}p max in ${MONTH_SHORT[calMonth]}.`;
+      } else if (calMetric === 'rev-pages') {
+        calPeriodSubtitle.textContent = `${monthStats.revised.toLocaleString()}p revised (${revPctMonth}%) across ${monthStats.revDays.size} revision ${monthStats.revDays.size === 1 ? 'day' : 'days'}`;
+        calScaleNote.textContent = `Revision shading scaled to ${scaleRev}p max in ${MONTH_SHORT[calMonth]}.`;
+      } else {
+        calPeriodSubtitle.textContent = `${revPctMonth}% revision share (${monthStats.revised.toLocaleString()} / ${monthStats.total.toLocaleString()}p)`;
+        calScaleNote.textContent = `Shaded in 25% revision bands (0% to 100%).`;
+      }
+
+      updatePeriodSplitBar(monthStats.total, monthStats.newPages, monthStats.revised);
 
       calSliderWrap.classList.remove('hidden');
       calSlider.min = 0;
@@ -2033,26 +2385,48 @@
       ).join('');
 
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-10 sm:h-11 rounded-lg bg-transparent"></div>`;
+        cellsHtml += `<div class="h-11 rounded-lg bg-transparent"></div>`;
       }
+
+      const prefix = calMetric === 'total' ? 'heat' : 'rev';
 
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const info = agg.byDay.get(iso);
-        const pages = info ? info.pages : 0;
-        const level = getHeatLevel(pages, scaleMax);
+        const tot = info ? info.total : 0;
+        const rev = info ? info.revised : 0;
+        const rPct = calcPct(rev, tot);
+
+        let level = 0;
+        let subText = '';
+        if (calMetric === 'total') {
+          level = getHeatLevel(tot, scaleTotal);
+          if (tot > 0) subText = `${tot}p`;
+        } else if (calMetric === 'rev-pages') {
+          level = getHeatLevel(rev, scaleRev);
+          if (rev > 0) subText = `${rev}p`;
+        } else {
+          level = getHeatLevel(rPct, 100);
+          if (rev > 0) subText = `${rPct}%`;
+        }
+
         const isToday = iso === todayISO;
         const isSelected = calSelectedKey === iso;
         const ringClass = isSelected
           ? 'ring-2 ring-[#D9B08C]'
           : (isToday ? 'ring-1 ring-[#B8835A]/80' : '');
 
+        const revDot = (calMetric === 'total' && rev > 0)
+          ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#72B59A]" title="Includes revision"></span>'
+          : '';
+
         cellsHtml += `
           <button type="button" data-cal-select="day" data-key="${iso}"
-            title="${formatDisplayDate(iso)}: ${pages} pages"
-            class="heat-${level} ${ringClass} h-10 sm:h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            title="${formatDisplayDate(iso)}: ${tot}p total, ${rev}p revised (${rPct}%)"
+            class="relative ${prefix}-${level} ${ringClass} h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            ${revDot}
             <span class="text-xs font-semibold">${d}</span>
-            ${pages > 0 ? `<span class="text-[9px] mt-0.5 opacity-85">${pages}p</span>` : ''}
+            ${subText ? `<span class="text-[9px] mt-0.5 opacity-85">${subText}</span>` : ''}
           </button>
         `;
       }
@@ -2063,21 +2437,44 @@
 
     function renderMonthsComparison(agg) {
       const yKey = String(calYear);
-      const yearStats = agg.byYear.get(yKey) || { pages: 0, activeDays: new Set() };
+      const yearStats = agg.byYear.get(yKey) || { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() };
 
-      let maxMonthPages = 0;
+      let maxMonthTotal = 0;
+      let maxMonthRev = 0;
       const monthTotals = [];
       for (let m = 0; m < 12; m++) {
         const mk = `${calYear}-${String(m + 1).padStart(2, '0')}`;
-        const obj = agg.byMonth.get(mk) || { pages: 0, activeDays: new Set() };
-        monthTotals.push({ m, mk, pages: obj.pages, activeDays: obj.activeDays.size });
-        if (obj.pages > maxMonthPages) maxMonthPages = obj.pages;
+        const obj = agg.byMonth.get(mk) || { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() };
+        monthTotals.push({
+          m,
+          mk,
+          total: obj.total,
+          revised: obj.revised,
+          revPct: calcPct(obj.revised, obj.total),
+          activeDays: obj.activeDays.size,
+          revDays: obj.revDays.size
+        });
+        if (obj.total > maxMonthTotal) maxMonthTotal = obj.total;
+        if (obj.revised > maxMonthRev) maxMonthRev = obj.revised;
       }
-      const scaleMax = Math.max(200, maxMonthPages);
+
+      const scaleTotal = Math.max(200, maxMonthTotal);
+      const scaleRev = Math.max(100, maxMonthRev);
+      const yearRevPct = calcPct(yearStats.revised, yearStats.total);
 
       calPeriodTitle.textContent = `${calYear} — Monthly Comparison`;
-      calPeriodSubtitle.textContent = `${yearStats.pages.toLocaleString()} pages across ${yearStats.activeDays.size} active days`;
-      calScaleNote.textContent = `Monthly shading scaled to ${scaleMax.toLocaleString()} pages max in ${calYear}.`;
+      if (calMetric === 'total') {
+        calPeriodSubtitle.textContent = `${yearStats.total.toLocaleString()}p across ${yearStats.activeDays.size} active days`;
+        calScaleNote.textContent = `Monthly shading scaled to ${scaleTotal.toLocaleString()}p max in ${calYear}.`;
+      } else if (calMetric === 'rev-pages') {
+        calPeriodSubtitle.textContent = `${yearStats.revised.toLocaleString()}p revised (${yearRevPct}%) across ${yearStats.revDays.size} revision days`;
+        calScaleNote.textContent = `Monthly revision scaled to ${scaleRev.toLocaleString()}p max in ${calYear}.`;
+      } else {
+        calPeriodSubtitle.textContent = `${yearRevPct}% yearly revision share (${yearStats.revised.toLocaleString()} / ${yearStats.total.toLocaleString()}p)`;
+        calScaleNote.textContent = `Shaded in 25% revision bands (0% to 100%).`;
+      }
+
+      updatePeriodSplitBar(yearStats.total, yearStats.newPages, yearStats.revised);
 
       const sliderMinY = Math.min(agg.minYear, calYear);
       const sliderMaxY = Math.max(agg.maxYear, calYear);
@@ -2095,9 +2492,27 @@
 
       const now = new Date();
       const curMKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const prefix = calMetric === 'total' ? 'heat' : 'rev';
 
       const tilesHtml = monthTotals.map(item => {
-        const level = getHeatLevel(item.pages, scaleMax);
+        let level = 0;
+        let primaryVal = '';
+        let secondaryVal = '';
+
+        if (calMetric === 'total') {
+          level = getHeatLevel(item.total, scaleTotal);
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>`;
+          secondaryVal = item.revised > 0 ? `${item.revPct}% rev` : (item.activeDays > 0 ? `${item.activeDays}d` : '');
+        } else if (calMetric === 'rev-pages') {
+          level = getHeatLevel(item.revised, scaleRev);
+          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>`;
+          secondaryVal = item.revised > 0 ? `${item.revPct}%` : '';
+        } else {
+          level = getHeatLevel(item.revPct, 100);
+          primaryVal = `${item.revPct}<span class="font-sans text-[10px] font-normal opacity-80">%</span>`;
+          secondaryVal = item.revised > 0 ? `${item.revised}p` : '';
+        }
+
         const isCurrent = item.mk === curMKey;
         const isSelected = calSelectedKey === item.mk;
         const ringClass = isSelected
@@ -2106,14 +2521,12 @@
 
         return `
           <button type="button" data-cal-select="month" data-key="${item.mk}" data-year="${calYear}" data-month="${item.m}"
-            class="heat-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[68px]">
+            class="${prefix}-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[72px]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
-              ${item.activeDays > 0 ? `<span class="text-[10px] opacity-75">${item.activeDays}d</span>` : ''}
+              ${secondaryVal ? `<span class="text-[10px] opacity-80">${secondaryVal}</span>` : ''}
             </div>
-            <p class="font-editorial text-base font-bold mt-1 leading-none">
-              ${item.pages > 0 ? item.pages.toLocaleString() : '0'}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>
-            </p>
+            <p class="font-editorial text-base font-bold mt-1 leading-none">${primaryVal}</p>
           </button>
         `;
       }).join('');
@@ -2133,23 +2546,48 @@
       const displayYears = [];
       for (let y = calYearWindowStart; y < calYearWindowStart + spanSize; y++) {
         const yk = String(y);
-        const obj = agg.byYear.get(yk) || { pages: 0, activeDays: new Set() };
-        displayYears.push({ y, yk, pages: obj.pages, activeDays: obj.activeDays.size });
+        const obj = agg.byYear.get(yk) || { total: 0, newPages: 0, revised: 0, activeDays: new Set(), revDays: new Set() };
+        displayYears.push({
+          y,
+          yk,
+          total: obj.total,
+          revised: obj.revised,
+          revPct: calcPct(obj.revised, obj.total),
+          activeDays: obj.activeDays.size,
+          revDays: obj.revDays.size
+        });
       }
 
-      let maxYearPages = 0;
-      let totalAcrossAll = 0;
+      let maxYearTotal = 0;
+      let maxYearRev = 0;
+      let allTotal = 0, allNew = 0, allRev = 0;
       for (const obj of agg.byYear.values()) {
-        totalAcrossAll += obj.pages;
-        if (obj.pages > maxYearPages) maxYearPages = obj.pages;
+        allTotal += obj.total;
+        allNew += obj.newPages;
+        allRev += obj.revised;
+        if (obj.total > maxYearTotal) maxYearTotal = obj.total;
+        if (obj.revised > maxYearRev) maxYearRev = obj.revised;
       }
-      const scaleMax = Math.max(1000, maxYearPages);
+
+      const scaleTotal = Math.max(1000, maxYearTotal);
+      const scaleRev = Math.max(500, maxYearRev);
+      const allRevPct = calcPct(allRev, allTotal);
 
       const firstDisp = displayYears[0].y;
       const lastDisp = displayYears[displayYears.length - 1].y;
       calPeriodTitle.textContent = `Years (${firstDisp} – ${lastDisp})`;
-      calPeriodSubtitle.textContent = `${totalAcrossAll.toLocaleString()} total pages logged across all years`;
-      calScaleNote.textContent = `Yearly shading scaled to ${scaleMax.toLocaleString()} pages peak year.`;
+      if (calMetric === 'total') {
+        calPeriodSubtitle.textContent = `${allTotal.toLocaleString()} total pages logged across all years`;
+        calScaleNote.textContent = `Yearly shading scaled to ${scaleTotal.toLocaleString()}p peak year.`;
+      } else if (calMetric === 'rev-pages') {
+        calPeriodSubtitle.textContent = `${allRev.toLocaleString()} revised pages (${allRevPct}%) across all years`;
+        calScaleNote.textContent = `Yearly revision scaled to ${scaleRev.toLocaleString()}p peak year.`;
+      } else {
+        calPeriodSubtitle.textContent = `${allRevPct}% all-time revision share (${allRev.toLocaleString()} / ${allTotal.toLocaleString()}p)`;
+        calScaleNote.textContent = `Shaded in 25% revision bands (0% to 100%).`;
+      }
+
+      updatePeriodSplitBar(allTotal, allNew, allRev);
 
       if (maxStart > earliestY) {
         calSliderWrap.classList.remove('hidden');
@@ -2164,27 +2602,48 @@
       }
 
       const curYearStr = String(new Date().getFullYear());
+      const prefix = calMetric === 'total' ? 'heat' : 'rev';
+      const barFill = calMetric === 'total' ? 'bg-[#E0A77B]/75' : 'bg-[#94CEB7]/75';
+
       const tilesHtml = displayYears.map(item => {
-        const level = getHeatLevel(item.pages, scaleMax);
+        let level = 0;
+        let primaryVal = '';
+        let rightMeta = '';
+        let pctWidth = 0;
+
+        if (calMetric === 'total') {
+          level = getHeatLevel(item.total, scaleTotal);
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">p</span>`;
+          rightMeta = item.revised > 0 ? `${item.revPct}% rev` : `${item.activeDays}d`;
+          pctWidth = item.total > 0 ? Math.max(6, calcPct(item.total, scaleTotal)) : 0;
+        } else if (calMetric === 'rev-pages') {
+          level = getHeatLevel(item.revised, scaleRev);
+          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">rev</span>`;
+          rightMeta = `${item.revPct}%`;
+          pctWidth = item.revised > 0 ? Math.max(6, calcPct(item.revised, scaleRev)) : 0;
+        } else {
+          level = getHeatLevel(item.revPct, 100);
+          primaryVal = `${item.revPct}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">% rev</span>`;
+          rightMeta = `${item.revised.toLocaleString()}p`;
+          pctWidth = item.revPct;
+        }
+
         const isCurrent = item.yk === curYearStr;
         const isSelected = calSelectedKey === item.yk;
-        const pctWidth = item.pages > 0 ? Math.max(6, Math.min(100, Math.round((item.pages / scaleMax) * 100))) : 0;
         const ringClass = isSelected
           ? 'ring-2 ring-[#D9B08C]'
           : (isCurrent ? 'ring-1 ring-[#B8835A]/80' : '');
 
         return `
           <button type="button" data-cal-select="year" data-key="${item.yk}" data-year="${item.y}"
-            class="heat-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
+            class="${prefix}-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${item.y}</span>
-              <span class="text-[10px] opacity-75">${item.activeDays}d</span>
+              <span class="text-[10px] opacity-80">${rightMeta}</span>
             </div>
-            <p class="font-editorial text-xl font-bold leading-none">
-              ${item.pages.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">pages</span>
-            </p>
+            <p class="font-editorial text-xl font-bold leading-none">${primaryVal}</p>
             <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
-              <div class="h-full rounded-full bg-[#E0A77B]/75" style="width: ${pctWidth}%"></div>
+              <div class="h-full rounded-full ${barFill}" style="width: ${pctWidth}%"></div>
             </div>
           </button>
         `;
@@ -2201,12 +2660,15 @@
       if (calMode === 'days') {
         const key = (calSelectedKey && calSelectedKey.length === 10) ? calSelectedKey : getTodayISO();
         const info = agg.byDay.get(key);
-        const pages = info ? info.pages : 0;
-        if (pages > 0) {
+        if (info && info.total > 0) {
+          const rPct = calcPct(info.revised, info.total);
+          const revSummary = info.revised > 0
+            ? ` (<strong class="text-[#8FC6AF]">${info.revised}p rev · ${rPct}%</strong>)`
+            : ' (0% rev)';
           const bookParts = Array.from(info.books.entries())
-            .map(([t, p]) => `${escapeHtml(t)} (+${p})`)
+            .map(([t, b]) => b.revised > 0 ? `${escapeHtml(t)} (+${b.total}p, ${b.revised}p rev)` : `${escapeHtml(t)} (+${b.total}p)`)
             .join(', ');
-          calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${formatDisplayDate(key)}</strong> &bull; <strong class="text-[#D99563]">${pages} pages</strong> &bull; ${bookParts}`;
+          calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${formatDisplayDate(key)}</strong> &bull; <strong class="text-[#D99563]">${info.total}p</strong>${revSummary} &bull; ${bookParts}`;
         } else {
           calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${formatDisplayDate(key)}</strong> &bull; No pages logged on this day.`;
         }
@@ -2217,11 +2679,12 @@
         const [yStr, mStr] = key.split('-');
         const mIdx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
         const info = agg.byMonth.get(key);
-        const pages = info ? info.pages : 0;
+        const tot = info ? info.total : 0;
+        const rev = info ? info.revised : 0;
+        const rPct = calcPct(rev, tot);
         const activeDays = info ? info.activeDays.size : 0;
-        const avg = activeDays > 0 ? Math.round(pages / activeDays) : 0;
 
-        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${MONTH_NAMES[mIdx]} ${yStr}</strong> &bull; <strong class="text-[#D99563]">${pages.toLocaleString()} pages</strong> &bull; ${activeDays} active days${activeDays > 0 ? ` (~${avg}p/day)` : ''}`;
+        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">${MONTH_NAMES[mIdx]} ${yStr}</strong> &bull; <strong class="text-[#D99563]">${tot.toLocaleString()}p</strong> &bull; <strong class="text-[#8FC6AF]">${rev.toLocaleString()}p rev (${rPct}%)</strong> &bull; ${activeDays} active days`;
         calDrillBtn.textContent = `Open ${MONTH_SHORT[mIdx]} Calendar →`;
         calDrillBtn.dataset.drillAction = 'open-month';
         calDrillBtn.dataset.year = yStr;
@@ -2230,11 +2693,12 @@
       } else {
         const key = (calSelectedKey && calSelectedKey.length === 4) ? calSelectedKey : String(calYear);
         const info = agg.byYear.get(key);
-        const pages = info ? info.pages : 0;
+        const tot = info ? info.total : 0;
+        const rev = info ? info.revised : 0;
+        const rPct = calcPct(rev, tot);
         const activeDays = info ? info.activeDays.size : 0;
-        const avg = activeDays > 0 ? Math.round(pages / activeDays) : 0;
 
-        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">Year ${key}</strong> &bull; <strong class="text-[#D99563]">${pages.toLocaleString()} pages</strong> &bull; ${activeDays} active days${activeDays > 0 ? ` (~${avg}p/day)` : ''}`;
+        calDetailText.innerHTML = `<strong class="text-[#F3EDE4]">Year ${key}</strong> &bull; <strong class="text-[#D99563]">${tot.toLocaleString()}p</strong> &bull; <strong class="text-[#8FC6AF]">${rev.toLocaleString()}p rev (${rPct}%)</strong> &bull; ${activeDays} active days`;
         calDrillBtn.textContent = `Compare ${key} Months →`;
         calDrillBtn.dataset.drillAction = 'open-year';
         calDrillBtn.dataset.year = key;
@@ -2242,17 +2706,19 @@
       }
     }
 
-    // Folder Reading Breakdown (Calendar Tab)
+    // Folder Reading Breakdown (with Revision Share)
     function renderFolderBreakdown() {
       const bookMap = getBookSummaries();
       const folderPages = new Map();
+      const folderRev = new Map();
       const folderBooks = new Map();
 
       for (const item of entries) {
+        const br = getEntryBreakdown(item);
         const key = (item.bookTitle || '').trim().toLowerCase();
         const fId = getBookFolderId(key, item.categoryId);
-        const pages = Math.max(0, Number(item.pagesToday) || 0);
-        folderPages.set(fId, (folderPages.get(fId) || 0) + pages);
+        folderPages.set(fId, (folderPages.get(fId) || 0) + br.total);
+        folderRev.set(fId, (folderRev.get(fId) || 0) + br.revisedPages);
       }
 
       for (const b of bookMap.values()) {
@@ -2261,11 +2727,16 @@
 
       const rows = Array.from(folderPages.entries())
         .filter(([, p]) => p > 0)
-        .map(([fId, pages]) => ({
-          folder: getFolderById(fId),
-          pages,
-          books: folderBooks.get(fId) || 0
-        }))
+        .map(([fId, pages]) => {
+          const rev = folderRev.get(fId) || 0;
+          return {
+            folder: getFolderById(fId),
+            pages,
+            rev,
+            revPct: calcPct(rev, pages),
+            books: folderBooks.get(fId) || 0
+          };
+        })
         .sort((a, b) => b.pages - a.pages);
 
       if (rows.length === 0) {
@@ -2281,13 +2752,16 @@
         const pct = Math.max(4, Math.round((r.pages / maxPages) * 100));
         return `
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs">
-              <span class="flex items-center gap-2 font-medium text-[#F3EDE4]">
-                <span class="w-2 h-2 rounded-full" style="background-color: ${r.folder.color};"></span>
-                ${escapeHtml(r.folder.name)}
-                <span class="text-[11px] text-[#8E8377]">(${r.books} ${r.books === 1 ? 'book' : 'books'})</span>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="flex items-center gap-2 font-medium text-[#F3EDE4] min-w-0 truncate">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${r.folder.color};"></span>
+                <span class="truncate">${escapeHtml(r.folder.name)}</span>
+                <span class="text-[11px] text-[#8E8377] shrink-0">(${r.books})</span>
               </span>
-              <span class="font-semibold text-[#D99563]">${r.pages.toLocaleString()}p</span>
+              <span class="shrink-0">
+                <strong class="text-[#D99563]">${r.pages.toLocaleString()}p</strong>
+                ${r.rev > 0 ? `<span class="text-[11px] text-[#8FC6AF] ml-1">(${r.revPct}% rev)</span>` : ''}
+              </span>
             </div>
             <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
               <div class="h-full rounded-full opacity-80" style="width: ${pct}%; background-color: ${r.folder.color};"></div>
@@ -2302,6 +2776,13 @@
       btn.addEventListener('click', () => {
         calMode = btn.dataset.calMode;
         calSelectedKey = '';
+        renderActivityCalendar();
+      });
+    });
+
+    calMetricBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        calMetric = btn.dataset.calMetric;
         renderActivityCalendar();
       });
     });
@@ -2375,22 +2856,27 @@
       }
     });
 
-    // CSV Export (Includes Folder)
+    // CSV Export (Includes Folder, Read Cycle, New Pages, Revision Pages & Revision %)
     exportCsvBtn.addEventListener('click', () => {
       if (entries.length === 0) {
         alert('No reading entries to export yet.');
         return;
       }
-      const headers = ['Date', 'Book Title', 'Folder', 'Pages Read Today', 'Pages Up To Now', 'Total Pages', 'Progress %'];
+      const headers = ['Date', 'Book Title', 'Folder', 'Read #', 'Total Today', 'New Pages', 'Revision Pages', 'Revision %', 'Up To Now', 'Total Pages', 'Book Progress %'];
       const rows = entries.map(e => {
-        const pct = e.totalPages > 0 ? Math.min(100, Math.round((e.pagesUpToNow / e.totalPages) * 100)) : 0;
+        const br = getEntryBreakdown(e);
+        const pct = e.totalPages > 0 ? calcPct(e.pagesUpToNow, e.totalPages) : 0;
         const key = (e.bookTitle || '').trim().toLowerCase();
         const folderName = getFolderById(getBookFolderId(key, e.categoryId)).name;
         return [
           e.date,
           `"${(e.bookTitle || '').replace(/"/g, '""')}"`,
           `"${folderName.replace(/"/g, '""')}"`,
-          e.pagesToday,
+          br.cycle,
+          br.total,
+          br.newPages,
+          br.revisedPages,
+          `${calcPct(br.revisedPages, br.total)}%`,
           e.pagesUpToNow,
           e.totalPages,
           `${pct}%`
@@ -2433,6 +2919,9 @@
       }
       if (savedMeta.bookCategories && typeof savedMeta.bookCategories === 'object') {
         bookCategories = savedMeta.bookCategories;
+      }
+      if (savedMeta.bookCycles && typeof savedMeta.bookCycles === 'object') {
+        bookCycles = savedMeta.bookCycles;
       }
     }
 
@@ -2486,7 +2975,6 @@
         userProfileChip.classList.add('inline-flex');
         userEmailLabel.textContent = user.email || user.displayName || 'Signed In';
 
-        // Upload any local-only reading logs created prior to sign-in
         const localOnly = loadLocalEntries().filter(item => String(item.id).startsWith('local_'));
         if (localOnly.length > 0) {
           const colRef = collection(db, 'users', user.uid, 'reading_logs');
@@ -2520,11 +3008,17 @@
             if (metaDocData.bookCategories && typeof metaDocData.bookCategories === 'object') {
               bookCategories = metaDocData.bookCategories;
             }
+            if (metaDocData.bookCycles && typeof metaDocData.bookCycles === 'object') {
+              bookCycles = metaDocData.bookCycles;
+            }
             saveLocalMeta();
           } else {
-            // Seed cloud metadata doc once using existing local folders/categories
             const localMeta = loadLocalMeta();
-            if (localMeta && (Object.keys(localMeta.bookCategories || {}).length > 0 || (localMeta.folders || []).length > 0)) {
+            if (localMeta && (
+              Object.keys(localMeta.bookCategories || {}).length > 0 ||
+              Object.keys(localMeta.bookCycles || {}).length > 0 ||
+              (localMeta.folders || []).length > 0
+            )) {
               syncMetaToCloud();
             }
           }
