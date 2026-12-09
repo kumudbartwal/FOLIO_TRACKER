@@ -3007,6 +3007,69 @@
     <!-- =================================================================== -->
     <div id="view-calendar" class="tab-view hidden space-y-5">
 
+      <!-- All-Categories Progress Summary (Single-Page Dashboard: Day / Week / Month / Year) -->
+      <section aria-label="All Categories Progress Summary" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#F3EDE4]">All-Categories Progress Summary</h2>
+            <p class="text-xs text-[#A89D91]">Unified snapshot across Reading, Problems, Video, Editorials, Poems, Chess, Japa &amp; Prayers.</p>
+          </div>
+
+          <!-- Day | Week | Month | Year Toggle -->
+          <div role="tablist" aria-label="Summary timeframe" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1 self-start sm:self-auto">
+            <button type="button" data-sum-period="day" class="sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Day</button>
+            <button type="button" data-sum-period="week" class="sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Week</button>
+            <button type="button" data-sum-period="month" class="sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Month</button>
+            <button type="button" data-sum-period="year" class="sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition">Year</button>
+          </div>
+        </div>
+
+        <!-- Period Navigation & Cross-Category Pulse Bar -->
+        <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <button id="sumPrevBtn" type="button" aria-label="Previous period"
+              class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition shrink-0">
+              &lsaquo;
+            </button>
+
+            <div class="text-center min-w-0 flex-1">
+              <div class="flex items-center justify-center gap-2 flex-wrap">
+                <p id="sumPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">Today</p>
+                <button id="sumResetTodayBtn" type="button"
+                  class="hidden text-[11.5px] font-semibold px-2 py-0.5 rounded-full bg-[#2E251E] hover:bg-[#3D3127] border border-[#5A4434] text-[#E0A77B] transition">
+                  Jump to Current
+                </button>
+              </div>
+              <p id="sumPeriodSubtitle" class="text-[12.5px] text-[#A89D91] mt-0.5">0 / 8 categories active &bull; 0 sessions logged</p>
+            </div>
+
+            <button id="sumNextBtn" type="button" aria-label="Next period"
+              class="w-8 h-8 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-[#E6DDD1] flex items-center justify-center text-sm font-semibold transition shrink-0">
+              &rsaquo;
+            </button>
+          </div>
+
+          <!-- Overall Engagement Bar -->
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              <span id="sumActiveCatsLabel" class="text-[#E0A77B] font-semibold">0 of 8 categories active</span>
+              <span id="sumActiveDaysLabel" class="text-[#A89D91]">0 sessions total</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#292420] overflow-hidden">
+              <div id="sumCoverageBar" class="h-full rounded-full bg-[#965D36] transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-Category Compact Summary Grid -->
+        <div id="allCategoriesSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+
+        <p class="text-[12px] text-[#8E8377] flex items-center justify-between gap-2 flex-wrap">
+          <span>Tap any category card to view its detailed heatmap below.</span>
+          <span id="sumCompareHint">Arrows compare vs previous period</span>
+        </p>
+      </section>
+
       <!-- Reading & Problems Activity Calendar -->
       <section aria-label="Activity Calendar" class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3551,6 +3614,10 @@
     let calSelectedKey = '';
     let calYearWindowStart = initNow.getFullYear() - 5;
 
+    // All-Categories Progress Summary State (Day | Week | Month | Year)
+    let sumPeriodMode = 'day'; // 'day' | 'week' | 'month' | 'year'
+    let sumAnchorDate = new Date(initNow.getFullYear(), initNow.getMonth(), initNow.getDate());
+
     // DOM Elements — Header & Nav
     const syncStatusBadge = document.getElementById('syncStatusBadge');
     const syncDot = document.getElementById('syncDot');
@@ -3659,6 +3726,19 @@
     const historyEmptyState = document.getElementById('historyEmptyState');
 
     // DOM Elements — Calendar & Breakdown
+    // DOM Elements — All-Categories Progress Summary
+    const sumPeriodBtns = document.querySelectorAll('.sum-period-btn');
+    const sumPrevBtn = document.getElementById('sumPrevBtn');
+    const sumNextBtn = document.getElementById('sumNextBtn');
+    const sumPeriodTitle = document.getElementById('sumPeriodTitle');
+    const sumPeriodSubtitle = document.getElementById('sumPeriodSubtitle');
+    const sumResetTodayBtn = document.getElementById('sumResetTodayBtn');
+    const sumActiveCatsLabel = document.getElementById('sumActiveCatsLabel');
+    const sumActiveDaysLabel = document.getElementById('sumActiveDaysLabel');
+    const sumCoverageBar = document.getElementById('sumCoverageBar');
+    const allCategoriesSummaryGrid = document.getElementById('allCategoriesSummaryGrid');
+    const sumCompareHint = document.getElementById('sumCompareHint');
+
     const calModeBtns = document.querySelectorAll('.cal-mode-btn');
     const calMetricBtns = document.querySelectorAll('.cal-metric-btn');
     const calMetricHint = document.getElementById('calMetricHint');
@@ -6901,6 +6981,7 @@
         calYearWindowStart--;
       }
       calSelectedKey = '';
+      renderAllCategoriesSummary();
       renderActivityCalendar();
     });
 
@@ -16766,6 +16847,529 @@
         `;
       }).join('');
     }
+
+
+    // =========================================================================
+    // ALL-CATEGORIES PROGRESS SUMMARY (Single Page: Day / Week / Month / Year)
+    // =========================================================================
+    function toLocalISO(dt) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getSummaryRange(mode, anchorDt) {
+      const a = new Date(anchorDt.getFullYear(), anchorDt.getMonth(), anchorDt.getDate());
+      const now = new Date();
+      const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      if (mode === 'day') {
+        const start = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+        const end = new Date(a.getFullYear(), a.getMonth(), a.getDate(), 23, 59, 59, 999);
+        const prevStart = new Date(start);
+        prevStart.setDate(prevStart.getDate() - 1);
+        const prevEnd = new Date(prevStart.getFullYear(), prevStart.getMonth(), prevStart.getDate(), 23, 59, 59, 999);
+
+        const isCurrent = toLocalISO(start) === toLocalISO(todayDate);
+        const title = start.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        return {
+          start, end, prevStart, prevEnd,
+          startISO: toLocalISO(start), endISO: toLocalISO(start),
+          prevStartISO: toLocalISO(prevStart), prevEndISO: toLocalISO(prevStart),
+          title: isCurrent ? `${title} · Today` : title,
+          isCurrent,
+          totalDaysInPeriod: 1,
+          prevLabel: 'vs prev day'
+        };
+      }
+
+      if (mode === 'week') {
+        const start = getStartOfWeek(a);
+        const end = new Date(start);
+        end.setDate(start.getDate() + 6);
+        end.setHours(23, 59, 59, 999);
+
+        const prevStart = new Date(start);
+        prevStart.setDate(prevStart.getDate() - 7);
+        const prevEnd = new Date(prevStart);
+        prevEnd.setDate(prevStart.getDate() + 6);
+        prevEnd.setHours(23, 59, 59, 999);
+
+        const curWeekStart = getStartOfWeek(todayDate);
+        const isCurrent = toLocalISO(start) === toLocalISO(curWeekStart);
+        const sLabel = start.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+        const eLabel = end.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+        return {
+          start, end, prevStart, prevEnd,
+          startISO: toLocalISO(start), endISO: toLocalISO(end),
+          prevStartISO: toLocalISO(prevStart), prevEndISO: toLocalISO(prevEnd),
+          title: `${sLabel} – ${eLabel}`,
+          isCurrent,
+          totalDaysInPeriod: 7,
+          prevLabel: 'vs prev week'
+        };
+      }
+
+      if (mode === 'month') {
+        const y = a.getFullYear();
+        const m = a.getMonth();
+        const start = new Date(y, m, 1);
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const end = new Date(y, m, daysInMonth, 23, 59, 59, 999);
+
+        const prevStart = new Date(y, m - 1, 1);
+        const prevDays = new Date(prevStart.getFullYear(), prevStart.getMonth() + 1, 0).getDate();
+        const prevEnd = new Date(prevStart.getFullYear(), prevStart.getMonth(), prevDays, 23, 59, 59, 999);
+
+        const isCurrent = y === todayDate.getFullYear() && m === todayDate.getMonth();
+        return {
+          start, end, prevStart, prevEnd,
+          startISO: toLocalISO(start), endISO: toLocalISO(end),
+          prevStartISO: toLocalISO(prevStart), prevEndISO: toLocalISO(prevEnd),
+          title: `${MONTH_NAMES[m]} ${y}`,
+          isCurrent,
+          totalDaysInPeriod: daysInMonth,
+          prevLabel: 'vs prev month'
+        };
+      }
+
+      // year
+      const y = a.getFullYear();
+      const start = new Date(y, 0, 1);
+      const end = new Date(y, 11, 31, 23, 59, 59, 999);
+      const prevStart = new Date(y - 1, 0, 1);
+      const prevEnd = new Date(y - 1, 11, 31, 23, 59, 59, 999);
+      const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      const isCurrent = y === todayDate.getFullYear();
+      return {
+        start, end, prevStart, prevEnd,
+        startISO: toLocalISO(start), endISO: toLocalISO(end),
+        prevStartISO: toLocalISO(prevStart), prevEndISO: toLocalISO(prevEnd),
+        title: `Year ${y}`,
+        isCurrent,
+        totalDaysInPeriod: isLeap ? 366 : 365,
+        prevLabel: 'vs prev year'
+      };
+    }
+
+    function isDateInRangeISO(isoStr, startISO, endISO) {
+      if (!isoStr || isoStr.length < 10) return false;
+      const d = isoStr.slice(0, 10);
+      return d >= startISO && d <= endISO;
+    }
+
+    function aggregateAllCategoriesForRange(startISO, endISO) {
+      const overallActiveDays = new Set();
+      let totalSessionsAll = 0;
+
+      // 1. Reading (Books)
+      let readPages = 0, readNew = 0, readRev = 0, readSessions = 0;
+      const readBooks = new Set();
+      for (const item of entries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const br = getEntryBreakdown(item);
+        readPages += br.total;
+        readNew += br.newPages;
+        readRev += br.revisedPages;
+        if (br.total > 0) {
+          readSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          if (item.bookTitle) readBooks.add(item.bookTitle.trim().toLowerCase());
+        }
+      }
+
+      // 2. Problems Solved
+      let probTotal = 0, probHard = 0, probW = 0, probS = 0, probC = 0, probM = 0, probSessions = 0;
+      for (const item of problemEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const c = getProblemCounts(item);
+        probTotal += c.total;
+        probHard += c.hardPlus;
+        probW += c.warmup;
+        probS += c.standard;
+        probC += c.challenging;
+        probM += c.master;
+        if (c.total > 0) {
+          probSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+        }
+      }
+
+      // 3. Video Lectures
+      let lecMins = 0, lecSessions = 0;
+      const lecCats = new Set();
+      for (const item of lectureEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const mins = Math.max(0, Number(item.minutes) || 0);
+        lecMins += mins;
+        if (mins > 0) {
+          lecSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          lecCats.add(getLecRootCat(getLecEntryCatId(item)).id);
+        }
+      }
+
+      // 4. Editorials
+      let edTotal = 0, edSessions = 0;
+      const edCats = new Set();
+      for (const item of editorialEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const n = Math.max(0, Number(item.count) || 0);
+        edTotal += n;
+        if (n > 0) {
+          edSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          edCats.add(getEdRootCat(getEdEntryCatId(item)).id);
+        }
+      }
+
+      // 5. Poems Read
+      let poemTotal = 0, poemSessions = 0;
+      const poemPoets = new Set();
+      for (const item of poemEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const n = Math.max(0, Number(item.count) || 0);
+        poemTotal += n;
+        if (n > 0) {
+          poemSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          if (item.poet && item.poet.trim()) poemPoets.add(item.poet.trim().toLowerCase());
+        }
+      }
+
+      // 6. Chess Games Analysed
+      let chessTotal = 0, chessSessions = 0;
+      const chessCats = new Set();
+      for (const item of chessEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const n = Math.max(0, Number(item.count) || 0);
+        chessTotal += n;
+        if (n > 0) {
+          chessSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          chessCats.add(getChessRootCat(getChessEntryCatId(item)).id);
+        }
+      }
+
+      // 7. Japa Rounds
+      let japaTotalRounds = 0, japaTotalMins = 0, japaSessions = 0;
+      for (const item of japaEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const r = Math.max(0, Number(item.rounds) || 0);
+        const m = Math.max(0, Number(item.minutes) || 0);
+        japaTotalRounds += r;
+        japaTotalMins += m;
+        if (r > 0) {
+          japaSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+        }
+      }
+
+      // 8. Prayers
+      let prayerTotal = 0, prayerSessions = 0;
+      const prayerDistinct = new Set();
+      for (const item of prayerEntries) {
+        if (!isDateInRangeISO(item.date, startISO, endISO)) continue;
+        const n = Math.max(0, Number(item.count) || 0);
+        prayerTotal += n;
+        if (n > 0) {
+          prayerSessions++;
+          totalSessionsAll++;
+          overallActiveDays.add(item.date.slice(0, 10));
+          if (item.prayerId) prayerDistinct.add(item.prayerId);
+        }
+      }
+
+      return {
+        overallActiveDays: overallActiveDays.size,
+        totalSessionsAll,
+        reading: { val: readPages, newPages: readNew, revPages: readRev, books: readBooks.size, sessions: readSessions },
+        problems: { val: probTotal, hard: probHard, w: probW, s: probS, c: probC, m: probM, sessions: probSessions },
+        lectures: { val: lecMins, cats: lecCats.size, sessions: lecSessions },
+        editorials: { val: edTotal, cats: edCats.size, sessions: edSessions },
+        poems: { val: poemTotal, poets: poemPoets.size, sessions: poemSessions },
+        chess: { val: chessTotal, cats: chessCats.size, sessions: chessSessions },
+        japa: { val: japaTotalRounds, beads: japaTotalRounds * BEADS_PER_ROUND, mins: japaTotalMins, sessions: japaSessions },
+        prayers: { val: prayerTotal, distinct: prayerDistinct.size, sessions: prayerSessions }
+      };
+    }
+
+    function formatDeltaPill(curVal, prevVal, unitSuffix = '') {
+      if (curVal === 0 && prevVal === 0) {
+        return `<span class="text-[11px] text-[#7F7469]">—</span>`;
+      }
+      const diff = curVal - prevVal;
+      if (diff === 0) {
+        return `<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#292420] text-[#A89D91]">= prev</span>`;
+      }
+      if (diff > 0) {
+        return `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">&uarr; +${diff.toLocaleString()}${unitSuffix}</span>`;
+      }
+      return `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">&darr; ${diff.toLocaleString()}${unitSuffix}</span>`;
+    }
+
+    function renderAllCategoriesSummary() {
+      // Update Day | Week | Month | Year toggle button styles
+      sumPeriodBtns.forEach(btn => {
+        const active = btn.dataset.sumPeriod === sumPeriodMode;
+        btn.className = active
+          ? 'sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#2E2823] text-[#E0A77B] border border-[#4A3D33] shadow-sm'
+          : 'sum-period-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+      });
+
+      const range = getSummaryRange(sumPeriodMode, sumAnchorDate);
+      const cur = aggregateAllCategoriesForRange(range.startISO, range.endISO);
+      const prev = aggregateAllCategoriesForRange(range.prevStartISO, range.prevEndISO);
+
+      sumPeriodTitle.textContent = range.title;
+      sumResetTodayBtn.classList.toggle('hidden', range.isCurrent);
+      sumCompareHint.textContent = `Arrows compare ${range.prevLabel}`;
+
+      const cards = [
+        {
+          key: 'reading',
+          label: 'Reading',
+          dot: '#B57249',
+          accentText: 'text-[#D99563]',
+          activeBg: 'bg-[#251D17] border-[#4A382B]',
+          valDisplay: `${cur.reading.val.toLocaleString()}<span class="font-sans text-xs font-normal opacity-75 ml-0.5">p</span>`,
+          deltaHtml: formatDeltaPill(cur.reading.val, prev.reading.val, 'p'),
+          line1: cur.reading.val > 0
+            ? (cur.reading.revPages > 0 ? `${cur.reading.newPages} new · ${cur.reading.revPages} rev` : `${cur.reading.books} ${cur.reading.books === 1 ? 'book' : 'books'}`)
+            : 'No pages logged',
+          line2: cur.reading.sessions > 0 ? `${cur.reading.sessions} ${cur.reading.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.reading.val > 0,
+          jumpDomain: 'reading',
+          jumpMetric: 'total'
+        },
+        {
+          key: 'problems',
+          label: 'Problems',
+          dot: '#6482A3',
+          accentText: 'text-[#89AFD6]',
+          activeBg: 'bg-[#192029] border-[#314459]',
+          valDisplay: cur.problems.val.toLocaleString(),
+          deltaHtml: formatDeltaPill(cur.problems.val, prev.problems.val, ''),
+          line1: cur.problems.val > 0
+            ? (cur.problems.hard > 0 ? `${cur.problems.hard} Hard+ (${calcPct(cur.problems.hard, cur.problems.val)}%)` : `L1:${cur.problems.w} · L2:${cur.problems.s}`)
+            : 'None solved',
+          line2: cur.problems.sessions > 0 ? `${cur.problems.sessions} ${cur.problems.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.problems.val > 0,
+          jumpDomain: 'problems',
+          jumpMetric: 'total'
+        },
+        {
+          key: 'lectures',
+          label: 'Video Lectures',
+          dot: '#B38E4A',
+          accentText: 'text-[#D9B878]',
+          activeBg: 'bg-[#241F16] border-[#4D412A]',
+          valDisplay: cur.lectures.val > 0 ? formatMinutesDuration(cur.lectures.val) : '0m',
+          deltaHtml: formatDeltaPill(cur.lectures.val, prev.lectures.val, 'm'),
+          line1: cur.lectures.val > 0
+            ? `${cur.lectures.val.toLocaleString()} mins · ${cur.lectures.cats} ${cur.lectures.cats === 1 ? 'topic' : 'topics'}`
+            : 'No lectures logged',
+          line2: cur.lectures.sessions > 0 ? `${cur.lectures.sessions} ${cur.lectures.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.lectures.val > 0,
+          jumpDomain: 'lectures',
+          jumpMetric: 'minutes'
+        },
+        {
+          key: 'editorials',
+          label: 'Editorials',
+          dot: '#A86B74',
+          accentText: 'text-[#D99AA8]',
+          activeBg: 'bg-[#251A1C] border-[#4F3238]',
+          valDisplay: cur.editorials.val.toLocaleString(),
+          deltaHtml: formatDeltaPill(cur.editorials.val, prev.editorials.val, ''),
+          line1: cur.editorials.val > 0
+            ? `${cur.editorials.cats} ${cur.editorials.cats === 1 ? 'beat' : 'beats'} covered`
+            : 'None read',
+          line2: cur.editorials.sessions > 0 ? `${cur.editorials.sessions} ${cur.editorials.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.editorials.val > 0,
+          jumpDomain: 'editorials',
+          jumpMetric: 'count'
+        },
+        {
+          key: 'poems',
+          label: 'Poems Read',
+          dot: '#8E6C99',
+          accentText: 'text-[#C79BC2]',
+          activeBg: 'bg-[#231B22] border-[#4A3548]',
+          valDisplay: cur.poems.val.toLocaleString(),
+          deltaHtml: formatDeltaPill(cur.poems.val, prev.poems.val, ''),
+          line1: cur.poems.val > 0
+            ? (cur.poems.poets > 0 ? `${cur.poems.poets} ${cur.poems.poets === 1 ? 'poet' : 'poets'}` : 'Poetry logged')
+            : 'None read',
+          line2: cur.poems.sessions > 0 ? `${cur.poems.sessions} ${cur.poems.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.poems.val > 0,
+          jumpDomain: 'editorials',
+          jumpMetric: 'poems'
+        },
+        {
+          key: 'chess',
+          label: 'Chess Games',
+          dot: '#B38E4A',
+          accentText: 'text-[#D9B878]',
+          activeBg: 'bg-[#241F16] border-[#4D412A]',
+          valDisplay: cur.chess.val.toLocaleString(),
+          deltaHtml: formatDeltaPill(cur.chess.val, prev.chess.val, ''),
+          line1: cur.chess.val > 0
+            ? `${cur.chess.cats} ${cur.chess.cats === 1 ? 'category' : 'categories'}`
+            : 'None analysed',
+          line2: cur.chess.sessions > 0 ? `${cur.chess.sessions} ${cur.chess.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.chess.val > 0,
+          jumpDomain: 'editorials',
+          jumpMetric: 'chess'
+        },
+        {
+          key: 'japa',
+          label: 'Japa Rounds',
+          dot: '#4A8A90',
+          accentText: 'text-[#86C8CE]',
+          activeBg: 'bg-[#162122] border-[#2C474A]',
+          valDisplay: cur.japa.val.toLocaleString(),
+          deltaHtml: formatDeltaPill(cur.japa.val, prev.japa.val, ''),
+          line1: cur.japa.val > 0
+            ? `${cur.japa.beads.toLocaleString()} beads`
+            : 'No rounds logged',
+          line2: cur.japa.mins > 0
+            ? `${formatMinutesDuration(cur.japa.mins)} · ${cur.japa.sessions}s`
+            : (cur.japa.sessions > 0 ? `${cur.japa.sessions} ${cur.japa.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect'),
+          active: cur.japa.val > 0,
+          jumpDomain: 'japa',
+          jumpMetric: 'rounds'
+        },
+        {
+          key: 'prayers',
+          label: 'Prayers',
+          dot: '#5C8F6E',
+          accentText: 'text-[#8FC6AF]',
+          activeBg: 'bg-[#18221D] border-[#2F4A3E]',
+          valDisplay: `${cur.prayers.val.toLocaleString()}<span class="font-sans text-xs font-normal opacity-75 ml-0.5">&times;</span>`,
+          deltaHtml: formatDeltaPill(cur.prayers.val, prev.prayers.val, ''),
+          line1: cur.prayers.val > 0
+            ? `${cur.prayers.distinct} ${cur.prayers.distinct === 1 ? 'prayer' : 'prayers'}`
+            : 'None logged',
+          line2: cur.prayers.sessions > 0 ? `${cur.prayers.sessions} ${cur.prayers.sessions === 1 ? 'session' : 'sessions'}` : 'Tap to inspect',
+          active: cur.prayers.val > 0,
+          jumpDomain: 'japa',
+          jumpMetric: 'prayers'
+        }
+      ];
+
+      const activeCatCount = cards.filter(c => c.active).length;
+      const coveragePct = Math.round((activeCatCount / cards.length) * 100);
+
+      sumActiveCatsLabel.textContent = `${activeCatCount} of ${cards.length} categories active (${coveragePct}%)`;
+      if (sumPeriodMode === 'day') {
+        sumActiveDaysLabel.textContent = `${cur.totalSessionsAll} ${cur.totalSessionsAll === 1 ? 'session' : 'sessions'} logged`;
+        sumPeriodSubtitle.textContent = `${activeCatCount} / ${cards.length} categories active · ${cur.totalSessionsAll} ${cur.totalSessionsAll === 1 ? 'session' : 'sessions'}`;
+      } else {
+        sumActiveDaysLabel.textContent = `${cur.overallActiveDays} / ${range.totalDaysInPeriod} active days · ${cur.totalSessionsAll} sessions`;
+        sumPeriodSubtitle.textContent = `${activeCatCount} / ${cards.length} categories active · ${cur.overallActiveDays} active ${cur.overallActiveDays === 1 ? 'day' : 'days'}`;
+      }
+      sumCoverageBar.style.width = `${coveragePct}%`;
+
+      allCategoriesSummaryGrid.innerHTML = cards.map(card => `
+        <button type="button" data-sum-jump-domain="${card.jumpDomain}" data-sum-jump-metric="${card.jumpMetric}"
+          class="text-left rounded-xl p-3 border transition hover:brightness-110 focus:outline-none flex flex-col justify-between gap-2 ${card.active ? card.activeBg : 'bg-[#181512] border-[#2E2823] opacity-80 hover:opacity-100'}">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${card.dot};"></span>
+              <span class="text-[11.5px] font-semibold uppercase tracking-wider text-[#B8ADA0] truncate">${escapeHtml(card.label)}</span>
+            </span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-1.5 flex-wrap">
+            <p class="font-editorial text-2xl sm:text-3xl font-bold leading-none ${card.active ? card.accentText : 'text-[#7F7469]'}">${card.valDisplay}</p>
+            ${card.deltaHtml}
+          </div>
+
+          <div class="space-y-0.5 pt-1 border-t border-white/5">
+            <p class="text-[12px] text-[#D6CFC7] truncate">${card.line1}</p>
+            <p class="text-[11.5px] text-[#8E8377] truncate">${card.line2}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // All-Categories Summary Controls
+    sumPeriodBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sumPeriodMode = btn.dataset.sumPeriod;
+        renderAllCategoriesSummary();
+      });
+    });
+
+    sumPrevBtn.addEventListener('click', () => {
+      const d = new Date(sumAnchorDate.getFullYear(), sumAnchorDate.getMonth(), sumAnchorDate.getDate());
+      if (sumPeriodMode === 'day') {
+        d.setDate(d.getDate() - 1);
+      } else if (sumPeriodMode === 'week') {
+        d.setDate(d.getDate() - 7);
+      } else if (sumPeriodMode === 'month') {
+        d.setMonth(d.getMonth() - 1);
+      } else {
+        d.setFullYear(d.getFullYear() - 1);
+      }
+      sumAnchorDate = d;
+      renderAllCategoriesSummary();
+    });
+
+    sumNextBtn.addEventListener('click', () => {
+      const d = new Date(sumAnchorDate.getFullYear(), sumAnchorDate.getMonth(), sumAnchorDate.getDate());
+      if (sumPeriodMode === 'day') {
+        d.setDate(d.getDate() + 1);
+      } else if (sumPeriodMode === 'week') {
+        d.setDate(d.getDate() + 7);
+      } else if (sumPeriodMode === 'month') {
+        d.setMonth(d.getMonth() + 1);
+      } else {
+        d.setFullYear(d.getFullYear() + 1);
+      }
+      sumAnchorDate = d;
+      renderAllCategoriesSummary();
+    });
+
+    sumResetTodayBtn.addEventListener('click', () => {
+      const now = new Date();
+      sumAnchorDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      renderAllCategoriesSummary();
+    });
+
+    allCategoriesSummaryGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('button[data-sum-jump-domain]');
+      if (!card) return;
+      const dom = card.dataset.sumJumpDomain;
+      const met = card.dataset.sumJumpMetric;
+      calDomain = dom;
+      if (dom === 'reading') calMetric = met;
+      else if (dom === 'problems') probCalMetric = met;
+      else if (dom === 'lectures') lecCalMetric = met;
+      else if (dom === 'editorials') edCalMetric = met;
+      else if (dom === 'japa') japaCalMetric = met;
+
+      // Sync Calendar granularity & year/month to the summary anchor
+      calYear = sumAnchorDate.getFullYear();
+      calMonth = sumAnchorDate.getMonth();
+      if (sumPeriodMode === 'year') {
+        calMode = 'months';
+      } else {
+        calMode = 'days';
+      }
+      calSelectedKey = sumPeriodMode === 'day' ? toLocalISO(sumAnchorDate) : '';
+      renderActivityCalendar();
+      calMainHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     function escapeHtml(str) {
       return String(str || '')
