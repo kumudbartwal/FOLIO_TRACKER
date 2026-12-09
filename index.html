@@ -21,6 +21,15 @@
           fontFamily: {
             serif: ['Newsreader', 'Georgia', 'serif'],
             sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          fontSize: {
+            'xs': ['0.84rem', { lineHeight: '1.25rem' }],
+            'sm': ['0.95rem', { lineHeight: '1.4rem' }],
+            'base': ['1.05rem', { lineHeight: '1.55rem' }],
+            'lg': ['1.18rem', { lineHeight: '1.65rem' }],
+            'xl': ['1.35rem', { lineHeight: '1.8rem' }],
+            '2xl': ['1.6rem', { lineHeight: '2rem' }],
+            '3xl': ['1.95rem', { lineHeight: '2.25rem' }],
           }
         }
       }
@@ -145,13 +154,13 @@
         </div>
         <div>
           <h1 class="font-editorial text-xl font-bold leading-none tracking-tight text-[#F3EDE4]">Folio</h1>
-          <p class="text-[10px] text-[#A89D91] mt-0.5">Books, Problems, Lectures &amp; Editorials</p>
+          <p class="text-[12px] text-[#A89D91] mt-0.5">Books, Problems, Lectures &amp; Editorials</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
         <!-- Connection & Sync Status Badge -->
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="syncStatusText">Checking sync...</span>
         </span>
@@ -165,8 +174,8 @@
         </button>
 
         <div id="userProfileChip" class="hidden items-center gap-1.5 bg-[#1F1B18] border border-[#322C26] rounded-full pl-2.5 pr-1.5 py-1">
-          <span id="userEmailLabel" class="text-[11px] text-[#F3EDE4] font-medium max-w-[115px] sm:max-w-[160px] truncate"></span>
-          <button id="signOutBtn" type="button" class="text-[10px] px-2 py-0.5 rounded-full bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E] font-medium transition">
+          <span id="userEmailLabel" class="text-[13px] text-[#F3EDE4] font-medium max-w-[115px] sm:max-w-[160px] truncate"></span>
+          <button id="signOutBtn" type="button" class="text-[12px] px-2 py-0.5 rounded-full bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E] font-medium transition">
             Sign out
           </button>
         </div>
@@ -175,7 +184,25 @@
   </header>
 
   <!-- Main Tabbed Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-28">
+
+    <!-- Unified Today Hub Switcher (Read · Problems · Video · Editorials) -->
+    <div id="todayHubBar" class="mb-4">
+      <div role="tablist" aria-label="Daily trackers" class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#1A1714] border border-[#322C26] shadow-sm">
+        <button type="button" data-subtab="today" class="today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate">
+          Read
+        </button>
+        <button type="button" data-subtab="problems" class="today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate">
+          Problems
+        </button>
+        <button type="button" data-subtab="lectures" class="today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate">
+          Video
+        </button>
+        <button type="button" data-subtab="editorials" class="today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate">
+          Editorials
+        </button>
+      </div>
+    </div>
 
     <!-- =================================================================== -->
     <!-- VIEW 1: TODAY (Stats + Entry Form + Active Currently Reading Strip) -->
@@ -185,33 +212,33 @@
       <!-- 5 Dashboard Summary Cards -->
       <section aria-label="Reading Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Pages Today</p>
           <p id="statToday" class="font-editorial text-3xl font-bold text-[#D99563] mt-0.5">0</p>
-          <p id="statTodaySub" class="text-[11px] text-[#A89D91] truncate">Today</p>
+          <p id="statTodaySub" class="text-[13px] text-[#A89D91] truncate">Today</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
           <p id="statWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="statWeekSub" class="text-[11px] text-[#A89D91] truncate">Mon – Sun</p>
+          <p id="statWeekSub" class="text-[13px] text-[#A89D91] truncate">Mon – Sun</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
           <p id="statMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="statMonthSub" class="text-[11px] text-[#A89D91] truncate">Current month</p>
+          <p id="statMonthSub" class="text-[13px] text-[#A89D91] truncate">Current month</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Books Tracked</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Books Tracked</p>
           <p id="statBooks" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p class="text-[11px] text-[#A89D91]">Active &amp; done</p>
+          <p class="text-[13px] text-[#A89D91]">Active &amp; done</p>
         </div>
 
         <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Completed</p>
           <p id="statCompleted" class="font-editorial text-3xl font-bold text-[#7BC295] mt-0.5">0</p>
-          <p id="statCompletedSub" class="text-[11px] text-[#A89D91] truncate">Finished books</p>
+          <p id="statCompletedSub" class="text-[13px] text-[#A89D91] truncate">Finished books</p>
         </div>
       </section>
 
@@ -244,8 +271,8 @@
               <div class="flex items-center justify-between mb-1 gap-2">
                 <label for="bookTitle" class="block text-xs font-semibold text-[#F3EDE4]">Book Title</label>
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span id="readCycleBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253] shrink-0"></span>
-                  <span id="previousProgressHint" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B] truncate"></span>
+                  <span id="readCycleBadge" class="hidden text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253] shrink-0"></span>
+                  <span id="previousProgressHint" class="hidden text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B] truncate"></span>
                 </div>
               </div>
               <input id="bookTitle" type="text" list="bookSuggestions" placeholder="e.g., Wuthering Heights" required autocomplete="off"
@@ -285,9 +312,9 @@
                 <div class="w-9 h-5 bg-[#4A423A] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#965D36]"></div>
               </label>
               <span class="text-xs font-semibold text-[#F3EDE4]">Auto-sync progress fields</span>
-              <span id="syncModeBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
+              <span id="syncModeBadge" class="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Linked</span>
             </div>
-            <p id="syncModeHelp" class="text-[11px] text-[#A89D91]">
+            <p id="syncModeHelp" class="text-[13px] text-[#A89D91]">
               New pages &amp; bookmark sync automatically; revision adds to today's total.
             </p>
           </div>
@@ -362,33 +389,33 @@
       <!-- 5 Problem Summary Cards -->
       <section aria-label="Problems Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Solved Today</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Solved Today</p>
           <p id="probStatToday" class="font-editorial text-3xl font-bold text-[#89AFD6] mt-0.5">0</p>
-          <p id="probStatTodaySub" class="text-[11px] text-[#A89D91] truncate">Today</p>
+          <p id="probStatTodaySub" class="text-[13px] text-[#A89D91] truncate">Today</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
           <p id="probStatWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="probStatWeekSub" class="text-[11px] text-[#A89D91] truncate">Mon – Sun</p>
+          <p id="probStatWeekSub" class="text-[13px] text-[#A89D91] truncate">Mon – Sun</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
           <p id="probStatMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="probStatMonthSub" class="text-[11px] text-[#A89D91] truncate">Current month</p>
+          <p id="probStatMonthSub" class="text-[13px] text-[#A89D91] truncate">Current month</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Subjects</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Subjects</p>
           <p id="probStatSubjects" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="probStatSubjectsSub" class="text-[11px] text-[#A89D91] truncate">Active subjects</p>
+          <p id="probStatSubjectsSub" class="text-[13px] text-[#A89D91] truncate">Active subjects</p>
         </div>
 
         <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Solved</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Solved</p>
           <p id="probStatTotal" class="font-editorial text-3xl font-bold text-[#C79BC2] mt-0.5">0</p>
-          <p id="probStatTotalSub" class="text-[11px] text-[#A89D91] truncate">All-time</p>
+          <p id="probStatTotalSub" class="text-[13px] text-[#A89D91] truncate">All-time</p>
         </div>
       </section>
 
@@ -400,7 +427,7 @@
             <p class="text-xs text-[#A89D91]">Tap +1 as you finish problems or enter a session count by difficulty.</p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="toggleLevelGuideBtn" type="button" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#292420] border border-[#3E362F] text-[#B8C7D9] hover:bg-[#352E28] transition">
+            <button id="toggleLevelGuideBtn" type="button" class="text-[13px] font-semibold px-2.5 py-1 rounded-lg bg-[#292420] border border-[#3E362F] text-[#B8C7D9] hover:bg-[#352E28] transition">
               ? Level Guide
             </button>
             <button id="cancelProbEditBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-[#2E2823] text-[#F3EDE4] hover:bg-[#3D352E]">
@@ -412,7 +439,7 @@
         <!-- Collapsible 4-Level Categorisation Rubric -->
         <div id="levelGuideDrawer" class="hidden mb-4 bg-[#181512] border border-[#322C26] rounded-xl p-3.5 space-y-2 text-xs">
           <p class="font-semibold text-[#F3EDE4]">Post-Solve Difficulty Guide</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
             <div class="rounded-lg bg-[#1E2622] border border-[#2F4138] p-2.5">
               <p class="font-semibold text-[#8FC6AF]">1. Warm-up <span class="font-normal opacity-75">(Easy)</span></p>
               <p class="text-[#B8B0A7] mt-0.5">Direct formula or single concept; solved cleanly on the first pass.</p>
@@ -455,14 +482,14 @@
           <!-- Optional 4-Level Hierarchical Category Selector -->
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-[#D6CFC7]">Category Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
-              <span id="probSelectedPathBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#242C36] text-[#B8C7D9] truncate max-w-full">Mathematics</span>
+              <span class="text-[13px] font-semibold text-[#D6CFC7]">Category Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
+              <span id="probSelectedPathBadge" class="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#242C36] text-[#B8C7D9] truncate max-w-full">Mathematics</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Level 1: Broad Subject -->
               <div>
-                <label for="probSubjectSelect" class="block text-[11px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Subject</label>
+                <label for="probSubjectSelect" class="block text-[13px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Subject</label>
                 <select id="probSubjectSelect"
                   class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#52779E]/40 focus:border-[#52779E]">
                 </select>
@@ -470,7 +497,7 @@
 
               <!-- Level 2: Sub-Category (Optional) -->
               <div id="probSub2Wrap">
-                <label for="probSub2Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="probSub2Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="probSub2Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#52779E]/40 focus:border-[#52779E]">
                 </select>
@@ -478,7 +505,7 @@
 
               <!-- Level 3: Sub-Topic (Appears only after Level 2 is picked) -->
               <div id="probSub3Wrap" class="hidden">
-                <label for="probSub3Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="probSub3Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="probSub3Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#52779E]/40 focus:border-[#52779E]">
                 </select>
@@ -486,7 +513,7 @@
 
               <!-- Level 4: Specific Focus (Appears only after Level 3 is picked) -->
               <div id="probSub4Wrap" class="hidden">
-                <label for="probSub4Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="probSub4Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="probSub4Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#52779E]/40 focus:border-[#52779E]">
                 </select>
@@ -495,7 +522,7 @@
 
             <!-- Inline Quick Category Creator (Works for Level 1, 2, 3, or 4) -->
             <div id="inlineNewSubjectWrap" class="hidden bg-[#141210] border border-[#3A4757] rounded-xl p-2.5 space-y-1.5">
-              <label id="inlineNewSubjectLabel" for="inlineNewSubjectName" class="block text-[11px] font-semibold text-[#89AFD6]">New Subject Name</label>
+              <label id="inlineNewSubjectLabel" for="inlineNewSubjectName" class="block text-[13px] font-semibold text-[#89AFD6]">New Subject Name</label>
               <div class="flex gap-2">
                 <input id="inlineNewSubjectName" type="text" maxlength="36" placeholder="e.g., Calculus, Mechanics"
                   class="flex-1 rounded-lg border border-[#3E4C5C] bg-[#231F1C] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#52779E]" />
@@ -518,8 +545,8 @@
               <!-- Warm-up (Easy) -->
               <div class="rounded-xl border border-[#2F4138] bg-[#1C2420] p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label for="probWarmup" class="text-[11px] font-semibold text-[#8FC6AF]">Warm-up</label>
-                  <span class="text-[9px] text-[#7A9C8E] uppercase">L1</span>
+                  <label for="probWarmup" class="text-[13px] font-semibold text-[#8FC6AF]">Warm-up</label>
+                  <span class="text-[11px] text-[#7A9C8E] uppercase">L1</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-prob-step="-1" data-target="probWarmup" class="w-7 h-8 rounded-lg bg-[#26332D] hover:bg-[#31423A] text-[#C8E6D8] text-sm font-bold shrink-0">&minus;</button>
@@ -532,8 +559,8 @@
               <!-- Standard (Medium) -->
               <div class="rounded-xl border border-[#2E3A4A] bg-[#1B2129] p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label for="probStandard" class="text-[11px] font-semibold text-[#89AFD6]">Standard</label>
-                  <span class="text-[9px] text-[#7A94B0] uppercase">L2</span>
+                  <label for="probStandard" class="text-[13px] font-semibold text-[#89AFD6]">Standard</label>
+                  <span class="text-[11px] text-[#7A94B0] uppercase">L2</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-prob-step="-1" data-target="probStandard" class="w-7 h-8 rounded-lg bg-[#242F3D] hover:bg-[#2F3E52] text-[#CFE0F2] text-sm font-bold shrink-0">&minus;</button>
@@ -546,8 +573,8 @@
               <!-- Challenging (Hard) -->
               <div class="rounded-xl border border-[#47362A] bg-[#261E18] p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label for="probChallenging" class="text-[11px] font-semibold text-[#D99563]">Challenging</label>
-                  <span class="text-[9px] text-[#AD7D5A] uppercase">L3</span>
+                  <label for="probChallenging" class="text-[13px] font-semibold text-[#D99563]">Challenging</label>
+                  <span class="text-[11px] text-[#AD7D5A] uppercase">L3</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-prob-step="-1" data-target="probChallenging" class="w-7 h-8 rounded-lg bg-[#382A20] hover:bg-[#4A382B] text-[#E6C7AE] text-sm font-bold shrink-0">&minus;</button>
@@ -560,8 +587,8 @@
               <!-- Master (Super Hard) -->
               <div class="rounded-xl border border-[#453443] bg-[#241C23] p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
-                  <label for="probMaster" class="text-[11px] font-semibold text-[#C79BC2]">Master</label>
-                  <span class="text-[9px] text-[#9E7C9A] uppercase">L4</span>
+                  <label for="probMaster" class="text-[13px] font-semibold text-[#C79BC2]">Master</label>
+                  <span class="text-[11px] text-[#9E7C9A] uppercase">L4</span>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <button type="button" data-prob-step="-1" data-target="probMaster" class="w-7 h-8 rounded-lg bg-[#362835] hover:bg-[#473445] text-[#DFCDE0] text-sm font-bold shrink-0">&minus;</button>
@@ -604,14 +631,14 @@
         <!-- Breadcrumb Navigation Bar -->
         <div id="probTreeBreadcrumbBar" class="hidden flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3 py-2 text-xs">
           <div id="probTreeBreadcrumbs" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
-          <button id="probTreeBackBtn" type="button" class="shrink-0 text-[11px] font-semibold text-[#89AFD6] hover:underline">
+          <button id="probTreeBackBtn" type="button" class="shrink-0 text-[13px] font-semibold text-[#89AFD6] hover:underline">
             &larr; Up one level
           </button>
         </div>
 
         <!-- Create Subject / Sub-Category Drawer -->
         <div id="createSubjectDrawer" class="hidden bg-[#181512] border border-[#3A322B] rounded-xl p-3.5 space-y-3">
-          <p id="createSubjectContextLabel" class="text-[11px] font-semibold text-[#89AFD6]">Create Level 1 Subject</p>
+          <p id="createSubjectContextLabel" class="text-[13px] font-semibold text-[#89AFD6]">Create Level 1 Subject</p>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input id="newSubjectNameInput" type="text" maxlength="36" placeholder="Name (e.g., Calculus, Mechanics, Integration)"
               class="flex-1 rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#52779E]" />
@@ -628,7 +655,7 @@
           </div>
 
           <div id="subjectColorPickerWrap" class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">Tone:</span>
+            <span class="text-[13px] text-[#A89D91]">Tone:</span>
             <div id="subjectColorPicker" class="flex items-center gap-2"></div>
           </div>
           <p id="subjectFormError" class="hidden text-xs text-red-300"></p>
@@ -689,7 +716,7 @@
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
+              <tr class="border-b border-[#322C26] text-[13px] font-semibold uppercase tracking-wider text-[#A89D91]">
                 <th class="py-2.5 px-3">Date</th>
                 <th class="py-2.5 px-3">Subject &amp; Topic</th>
                 <th class="py-2.5 px-3 text-right">Total</th>
@@ -709,7 +736,7 @@
 
         <!-- 10-Entry Limit Pagination -->
         <div id="probHistoryPaginationWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
-          <span id="probHistoryShowingLabel" class="text-[11px] text-[#A89D91]">Showing 10 of 0</span>
+          <span id="probHistoryShowingLabel" class="text-[13px] text-[#A89D91]">Showing 10 of 0</span>
           <div class="flex items-center gap-2">
             <button id="probHistoryShowLessBtn" type="button"
               class="hidden px-3 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-medium text-[#C9BDB0] transition">
@@ -736,33 +763,33 @@
       <!-- 5 Lecture Summary Cards -->
       <section aria-label="Lectures Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Mins Today</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Mins Today</p>
           <p id="lecStatToday" class="font-editorial text-3xl font-bold text-[#D9B878] mt-0.5">0</p>
-          <p id="lecStatTodaySub" class="text-[11px] text-[#A89D91] truncate">Today</p>
+          <p id="lecStatTodaySub" class="text-[13px] text-[#A89D91] truncate">Today</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
           <p id="lecStatWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="lecStatWeekSub" class="text-[11px] text-[#A89D91] truncate">Mon – Sun</p>
+          <p id="lecStatWeekSub" class="text-[13px] text-[#A89D91] truncate">Mon – Sun</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
           <p id="lecStatMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="lecStatMonthSub" class="text-[11px] text-[#A89D91] truncate">Current month</p>
+          <p id="lecStatMonthSub" class="text-[13px] text-[#A89D91] truncate">Current month</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Categories</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Categories</p>
           <p id="lecStatCats" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="lecStatCatsSub" class="text-[11px] text-[#A89D91] truncate">Active categories</p>
+          <p id="lecStatCatsSub" class="text-[13px] text-[#A89D91] truncate">Active categories</p>
         </div>
 
         <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Mins</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Mins</p>
           <p id="lecStatTotal" class="font-editorial text-3xl font-bold text-[#D9B878] mt-0.5">0</p>
-          <p id="lecStatTotalSub" class="text-[11px] text-[#A89D91] truncate">0h 0m all-time</p>
+          <p id="lecStatTotalSub" class="text-[13px] text-[#A89D91] truncate">0h 0m all-time</p>
         </div>
       </section>
 
@@ -801,14 +828,14 @@
           <!-- Optional 4-Level Hierarchical Category Selector -->
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-[#D6CFC7]">Topic Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
-              <span id="lecSelectedPathBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E281C] text-[#E3D7BD] truncate max-w-full">Mathematics</span>
+              <span class="text-[13px] font-semibold text-[#D6CFC7]">Topic Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
+              <span id="lecSelectedPathBadge" class="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#2E281C] text-[#E3D7BD] truncate max-w-full">Mathematics</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Level 1: Broad Category -->
               <div>
-                <label for="lecCat1Select" class="block text-[11px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Category</label>
+                <label for="lecCat1Select" class="block text-[13px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Category</label>
                 <select id="lecCat1Select"
                   class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#967B46]/40 focus:border-[#967B46]">
                 </select>
@@ -816,7 +843,7 @@
 
               <!-- Level 2: Sub-Category (Optional) -->
               <div id="lecCat2Wrap">
-                <label for="lecCat2Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="lecCat2Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="lecCat2Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#967B46]/40 focus:border-[#967B46]">
                 </select>
@@ -824,7 +851,7 @@
 
               <!-- Level 3: Sub-Topic (Appears only after Level 2 is picked) -->
               <div id="lecCat3Wrap" class="hidden">
-                <label for="lecCat3Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="lecCat3Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="lecCat3Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#967B46]/40 focus:border-[#967B46]">
                 </select>
@@ -832,7 +859,7 @@
 
               <!-- Level 4: Specific Focus (Appears only after Level 3 is picked) -->
               <div id="lecCat4Wrap" class="hidden">
-                <label for="lecCat4Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="lecCat4Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="lecCat4Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#967B46]/40 focus:border-[#967B46]">
                 </select>
@@ -841,7 +868,7 @@
 
             <!-- Inline Quick Category Creator (Works for Level 1, 2, 3, or 4) -->
             <div id="inlineNewLecCatWrap" class="hidden bg-[#141210] border border-[#5C4D30] rounded-xl p-2.5 space-y-1.5">
-              <label id="inlineNewLecCatLabel" for="inlineNewLecCatName" class="block text-[11px] font-semibold text-[#D9B878]">New Category Name</label>
+              <label id="inlineNewLecCatLabel" for="inlineNewLecCatName" class="block text-[13px] font-semibold text-[#D9B878]">New Category Name</label>
               <div class="flex gap-2">
                 <input id="inlineNewLecCatName" type="text" maxlength="36" placeholder="e.g., Linear Algebra, World History"
                   class="flex-1 rounded-lg border border-[#5C4D30] bg-[#231F1C] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#967B46]" />
@@ -866,13 +893,13 @@
             </div>
 
             <div class="space-y-1">
-              <span class="block text-[11px] text-[#A89D91]">Quick add minutes:</span>
+              <span class="block text-[13px] text-[#A89D91]">Quick add minutes:</span>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-lec-add="15" class="px-2.5 py-1.5 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-xs font-semibold text-[#E3D7BD] transition">+15m</button>
                 <button type="button" data-lec-add="30" class="px-2.5 py-1.5 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-xs font-semibold text-[#E3D7BD] transition">+30m</button>
                 <button type="button" data-lec-add="45" class="px-2.5 py-1.5 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-xs font-semibold text-[#E3D7BD] transition">+45m</button>
                 <button type="button" data-lec-add="60" class="px-2.5 py-1.5 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-xs font-semibold text-[#E3D7BD] transition">+60m</button>
-                <button type="button" data-lec-add="0" class="px-2 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[11px] text-[#A89D91] transition">Clear</button>
+                <button type="button" data-lec-add="0" class="px-2 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[13px] text-[#A89D91] transition">Clear</button>
               </div>
             </div>
           </div>
@@ -908,14 +935,14 @@
         <!-- Breadcrumb Navigation Bar -->
         <div id="lecTreeBreadcrumbBar" class="hidden flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3 py-2 text-xs">
           <div id="lecTreeBreadcrumbs" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
-          <button id="lecTreeBackBtn" type="button" class="shrink-0 text-[11px] font-semibold text-[#D9B878] hover:underline">
+          <button id="lecTreeBackBtn" type="button" class="shrink-0 text-[13px] font-semibold text-[#D9B878] hover:underline">
             &larr; Up one level
           </button>
         </div>
 
         <!-- Create Category / Sub-Category Drawer -->
         <div id="createLecCatDrawer" class="hidden bg-[#181512] border border-[#3A322B] rounded-xl p-3.5 space-y-3">
-          <p id="createLecCatContextLabel" class="text-[11px] font-semibold text-[#D9B878]">Create Level 1 Category</p>
+          <p id="createLecCatContextLabel" class="text-[13px] font-semibold text-[#D9B878]">Create Level 1 Category</p>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input id="newLecCatNameInput" type="text" maxlength="36" placeholder="Name (e.g., Mathematics, Macroeconomics, Lectures)"
               class="flex-1 rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#967B46]" />
@@ -932,7 +959,7 @@
           </div>
 
           <div id="lecCatColorPickerWrap" class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">Tone:</span>
+            <span class="text-[13px] text-[#A89D91]">Tone:</span>
             <div id="lecCatColorPicker" class="flex items-center gap-2"></div>
           </div>
           <p id="lecCatFormError" class="hidden text-xs text-red-300"></p>
@@ -992,7 +1019,7 @@
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
+              <tr class="border-b border-[#322C26] text-[13px] font-semibold uppercase tracking-wider text-[#A89D91]">
                 <th class="py-2.5 px-3">Date</th>
                 <th class="py-2.5 px-3">Topic Path &amp; Lecture</th>
                 <th class="py-2.5 px-3 text-right">Minutes</th>
@@ -1009,7 +1036,7 @@
 
         <!-- 10-Entry Limit Pagination -->
         <div id="lecHistoryPaginationWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
-          <span id="lecHistoryShowingLabel" class="text-[11px] text-[#A89D91]">Showing 10 of 0</span>
+          <span id="lecHistoryShowingLabel" class="text-[13px] text-[#A89D91]">Showing 10 of 0</span>
           <div class="flex items-center gap-2">
             <button id="lecHistoryShowLessBtn" type="button"
               class="hidden px-3 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-medium text-[#C9BDB0] transition">
@@ -1036,33 +1063,33 @@
       <!-- 5 Editorial Summary Cards -->
       <section aria-label="Editorials Summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Read Today</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Read Today</p>
           <p id="edStatToday" class="font-editorial text-3xl font-bold text-[#D99AA8] mt-0.5">0</p>
-          <p id="edStatTodaySub" class="text-[11px] text-[#A89D91] truncate">Today</p>
+          <p id="edStatTodaySub" class="text-[13px] text-[#A89D91] truncate">Today</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Week</p>
           <p id="edStatWeek" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="edStatWeekSub" class="text-[11px] text-[#A89D91] truncate">Mon – Sun</p>
+          <p id="edStatWeekSub" class="text-[13px] text-[#A89D91] truncate">Mon – Sun</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">This Month</p>
           <p id="edStatMonth" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="edStatMonthSub" class="text-[11px] text-[#A89D91] truncate">Current month</p>
+          <p id="edStatMonthSub" class="text-[13px] text-[#A89D91] truncate">Current month</p>
         </div>
 
         <div class="bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Categories</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Categories</p>
           <p id="edStatCats" class="font-editorial text-3xl font-bold text-[#F3EDE4] mt-0.5">0</p>
-          <p id="edStatCatsSub" class="text-[11px] text-[#A89D91] truncate">Active categories</p>
+          <p id="edStatCatsSub" class="text-[13px] text-[#A89D91] truncate">Active categories</p>
         </div>
 
         <div class="col-span-2 sm:col-span-1 bg-[#1F1B18] border border-[#322C26] rounded-2xl p-3.5 shadow-sm">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Read</p>
+          <p class="text-[12px] font-semibold uppercase tracking-wider text-[#A89D91]">Total Read</p>
           <p id="edStatTotal" class="font-editorial text-3xl font-bold text-[#D99AA8] mt-0.5">0</p>
-          <p id="edStatTotalSub" class="text-[11px] text-[#A89D91] truncate">All-time</p>
+          <p id="edStatTotalSub" class="text-[13px] text-[#A89D91] truncate">All-time</p>
         </div>
       </section>
 
@@ -1108,14 +1135,14 @@
           <!-- Optional 4-Level Hierarchical Category Selector -->
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-[#D6CFC7]">Editorial Category Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
-              <span id="edSelectedPathBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#2E2023] text-[#E5CDD2] truncate max-w-full">Polity &amp; Governance</span>
+              <span class="text-[13px] font-semibold text-[#D6CFC7]">Editorial Category Path <span class="font-normal text-[#8E8377]">(Levels 2–4 optional)</span></span>
+              <span id="edSelectedPathBadge" class="text-[13px] font-medium px-2 py-0.5 rounded-full bg-[#2E2023] text-[#E5CDD2] truncate max-w-full">Polity &amp; Governance</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <!-- Level 1: Broad Category -->
               <div>
-                <label for="edCat1Select" class="block text-[11px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Category</label>
+                <label for="edCat1Select" class="block text-[13px] font-semibold text-[#F3EDE4] mb-1">Level 1 · Category</label>
                 <select id="edCat1Select"
                   class="w-full rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-xs text-[#F3EDE4] focus:outline-none focus:ring-2 focus:ring-[#945866]/40 focus:border-[#945866]">
                 </select>
@@ -1123,7 +1150,7 @@
 
               <!-- Level 2: Sub-Category (Optional) -->
               <div id="edCat2Wrap">
-                <label for="edCat2Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="edCat2Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 2 · Sub-Category <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="edCat2Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#945866]/40 focus:border-[#945866]">
                 </select>
@@ -1131,7 +1158,7 @@
 
               <!-- Level 3: Sub-Topic (Appears only after Level 2 is picked) -->
               <div id="edCat3Wrap" class="hidden">
-                <label for="edCat3Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="edCat3Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 3 · Sub-Topic <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="edCat3Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#945866]/40 focus:border-[#945866]">
                 </select>
@@ -1139,7 +1166,7 @@
 
               <!-- Level 4: Specific Focus (Appears only after Level 3 is picked) -->
               <div id="edCat4Wrap" class="hidden">
-                <label for="edCat4Select" class="block text-[11px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
+                <label for="edCat4Select" class="block text-[13px] font-semibold text-[#C9BDB0] mb-1">Level 4 · Focus <span class="font-normal text-[#8E8377]">(optional)</span></label>
                 <select id="edCat4Select"
                   class="w-full rounded-xl border border-[#3A332C] bg-[#24201C] px-3 py-2 text-xs text-[#E6DDD1] focus:outline-none focus:ring-2 focus:ring-[#945866]/40 focus:border-[#945866]">
                 </select>
@@ -1148,7 +1175,7 @@
 
             <!-- Inline Quick Category Creator (Works for Level 1, 2, 3, or 4) -->
             <div id="inlineNewEdCatWrap" class="hidden bg-[#141210] border border-[#5C3A42] rounded-xl p-2.5 space-y-1.5">
-              <label id="inlineNewEdCatLabel" for="inlineNewEdCatName" class="block text-[11px] font-semibold text-[#D99AA8]">New Category Name</label>
+              <label id="inlineNewEdCatLabel" for="inlineNewEdCatName" class="block text-[13px] font-semibold text-[#D99AA8]">New Category Name</label>
               <div class="flex gap-2">
                 <input id="inlineNewEdCatName" type="text" maxlength="36" placeholder="e.g., Judiciary, Foreign Policy, Railways"
                   class="flex-1 rounded-lg border border-[#5C3A42] bg-[#231F1C] px-3 py-1.5 text-xs text-[#F3EDE4] focus:outline-none focus:border-[#945866]" />
@@ -1177,13 +1204,13 @@
             </div>
 
             <div class="space-y-1">
-              <span class="block text-[11px] text-[#A89D91]">Quick add count:</span>
+              <span class="block text-[13px] text-[#A89D91]">Quick add count:</span>
               <div class="flex flex-wrap items-center gap-1.5">
                 <button type="button" data-ed-add="1" class="px-2.5 py-1.5 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-xs font-semibold text-[#E5CDD2] transition">+1</button>
                 <button type="button" data-ed-add="2" class="px-2.5 py-1.5 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-xs font-semibold text-[#E5CDD2] transition">+2</button>
                 <button type="button" data-ed-add="3" class="px-2.5 py-1.5 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-xs font-semibold text-[#E5CDD2] transition">+3</button>
                 <button type="button" data-ed-add="5" class="px-2.5 py-1.5 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-xs font-semibold text-[#E5CDD2] transition">+5</button>
-                <button type="button" data-ed-add="0" class="px-2 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[11px] text-[#A89D91] transition">Clear</button>
+                <button type="button" data-ed-add="0" class="px-2 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[13px] text-[#A89D91] transition">Clear</button>
               </div>
             </div>
           </div>
@@ -1219,14 +1246,14 @@
         <!-- Breadcrumb Navigation Bar -->
         <div id="edTreeBreadcrumbBar" class="hidden flex-wrap items-center justify-between gap-2 bg-[#181512] border border-[#322C26] rounded-xl px-3 py-2 text-xs">
           <div id="edTreeBreadcrumbs" class="flex flex-wrap items-center gap-1.5 min-w-0"></div>
-          <button id="edTreeBackBtn" type="button" class="shrink-0 text-[11px] font-semibold text-[#D99AA8] hover:underline">
+          <button id="edTreeBackBtn" type="button" class="shrink-0 text-[13px] font-semibold text-[#D99AA8] hover:underline">
             &larr; Up one level
           </button>
         </div>
 
         <!-- Create Category / Sub-Category Drawer -->
         <div id="createEdCatDrawer" class="hidden bg-[#181512] border border-[#3A322B] rounded-xl p-3.5 space-y-3">
-          <p id="createEdCatContextLabel" class="text-[11px] font-semibold text-[#D99AA8]">Create Level 1 Category</p>
+          <p id="createEdCatContextLabel" class="text-[13px] font-semibold text-[#D99AA8]">Create Level 1 Category</p>
           <div class="flex flex-col sm:flex-row gap-2.5">
             <input id="newEdCatNameInput" type="text" maxlength="36" placeholder="Name (e.g., Polity, Monetary Policy, Indo-Pacific)"
               class="flex-1 rounded-xl border border-[#423A32] bg-[#292420] px-3 py-2 text-sm text-[#F3EDE4] focus:outline-none focus:border-[#945866]" />
@@ -1243,7 +1270,7 @@
           </div>
 
           <div id="edCatColorPickerWrap" class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">Tone:</span>
+            <span class="text-[13px] text-[#A89D91]">Tone:</span>
             <div id="edCatColorPicker" class="flex items-center gap-2"></div>
           </div>
           <p id="edCatFormError" class="hidden text-xs text-red-300"></p>
@@ -1303,7 +1330,7 @@
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
+              <tr class="border-b border-[#322C26] text-[13px] font-semibold uppercase tracking-wider text-[#A89D91]">
                 <th class="py-2.5 px-3">Date</th>
                 <th class="py-2.5 px-3">Category &amp; Note</th>
                 <th class="py-2.5 px-3">Source</th>
@@ -1320,7 +1347,7 @@
 
         <!-- 10-Entry Limit Pagination -->
         <div id="edHistoryPaginationWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
-          <span id="edHistoryShowingLabel" class="text-[11px] text-[#A89D91]">Showing 10 of 0</span>
+          <span id="edHistoryShowingLabel" class="text-[13px] text-[#A89D91]">Showing 10 of 0</span>
           <div class="flex items-center gap-2">
             <button id="edHistoryShowLessBtn" type="button"
               class="hidden px-3 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-medium text-[#C9BDB0] transition">
@@ -1375,7 +1402,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">Folder tone:</span>
+            <span class="text-[13px] text-[#A89D91]">Folder tone:</span>
             <div id="folderColorPicker" class="flex items-center gap-2"></div>
           </div>
           <p id="folderFormError" class="hidden text-xs text-red-300"></p>
@@ -1477,7 +1504,7 @@
         <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b border-[#322C26] text-[11px] font-semibold uppercase tracking-wider text-[#A89D91]">
+              <tr class="border-b border-[#322C26] text-[13px] font-semibold uppercase tracking-wider text-[#A89D91]">
                 <th class="py-2.5 px-3">Date</th>
                 <th class="py-2.5 px-3">Book &amp; Folder</th>
                 <th class="py-2.5 px-3 text-right">Today</th>
@@ -1496,7 +1523,7 @@
 
         <!-- Compact 10-Entry Limit Pagination Controls -->
         <div id="historyPaginationWrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621]">
-          <span id="historyShowingLabel" class="text-[11px] text-[#A89D91]">Showing 10 of 0</span>
+          <span id="historyShowingLabel" class="text-[13px] text-[#A89D91]">Showing 10 of 0</span>
           <div class="flex items-center gap-2">
             <button id="historyShowLessBtn" type="button"
               class="hidden px-3 py-1.5 rounded-lg bg-[#292420] hover:bg-[#38312B] border border-[#3E362F] text-xs font-medium text-[#C9BDB0] transition">
@@ -1550,27 +1577,27 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <!-- Reading Metric Pills -->
           <div id="calReadingMetrics" role="tablist" aria-label="Reading calendar metric" class="inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1">
-            <button type="button" data-cal-metric="total" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Total Pages</button>
-            <button type="button" data-cal-metric="rev-pages" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Revision (p)</button>
-            <button type="button" data-cal-metric="rev-pct" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Revision (%)</button>
+            <button type="button" data-cal-metric="total" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Total Pages</button>
+            <button type="button" data-cal-metric="rev-pages" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Revision (p)</button>
+            <button type="button" data-cal-metric="rev-pct" class="cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Revision (%)</button>
           </div>
           <!-- Problems Metric Pills -->
           <div id="calProblemMetrics" role="tablist" aria-label="Problems calendar metric" class="hidden inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1">
-            <button type="button" data-prob-cal-metric="total" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">All Solved</button>
-            <button type="button" data-prob-cal-metric="hard-plus" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Hard + Master</button>
-            <button type="button" data-prob-cal-metric="hard-pct" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Hard+ (%)</button>
+            <button type="button" data-prob-cal-metric="total" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">All Solved</button>
+            <button type="button" data-prob-cal-metric="hard-plus" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Hard + Master</button>
+            <button type="button" data-prob-cal-metric="hard-pct" class="prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Hard+ (%)</button>
           </div>
           <!-- Lectures Metric Pills -->
           <div id="calLectureMetrics" role="tablist" aria-label="Lectures calendar metric" class="hidden inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1">
-            <button type="button" data-lec-cal-metric="minutes" class="lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Minutes</button>
-            <button type="button" data-lec-cal-metric="sessions" class="lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Sessions</button>
+            <button type="button" data-lec-cal-metric="minutes" class="lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Minutes</button>
+            <button type="button" data-lec-cal-metric="sessions" class="lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Sessions</button>
           </div>
           <!-- Editorials Metric Pills -->
           <div id="calEditorialMetrics" role="tablist" aria-label="Editorials calendar metric" class="hidden inline-flex rounded-xl bg-[#161311] border border-[#322C26] p-1">
-            <button type="button" data-ed-cal-metric="count" class="ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Editorials</button>
-            <button type="button" data-ed-cal-metric="sessions" class="ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Sessions</button>
+            <button type="button" data-ed-cal-metric="count" class="ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Editorials</button>
+            <button type="button" data-ed-cal-metric="sessions" class="ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition">Sessions</button>
           </div>
-          <span id="calMetricHint" class="text-[11px] text-[#8E8377]">Sage dot marks periods with revision</span>
+          <span id="calMetricHint" class="text-[13px] text-[#8E8377]">Sage dot marks periods with revision</span>
         </div>
 
         <!-- Navigation, Split Ratio Bar & Compact Slider Control Bar -->
@@ -1583,7 +1610,7 @@
 
             <div class="text-center min-w-0">
               <p id="calPeriodTitle" class="font-editorial text-lg font-bold text-[#F3EDE4] leading-tight">December 2026</p>
-              <p id="calPeriodSubtitle" class="text-[11px] text-[#A89D91]">0 pages logged</p>
+              <p id="calPeriodSubtitle" class="text-[13px] text-[#A89D91]">0 pages logged</p>
             </div>
 
             <button id="calNextBtn" type="button" aria-label="Next period"
@@ -1594,7 +1621,7 @@
 
           <!-- New vs. Revision Ratio Bar for Current Period -->
           <div id="calRevisionSplitWrap" class="space-y-1 pt-0.5">
-            <div class="flex items-center justify-between text-[11px]">
+            <div class="flex items-center justify-between text-[13px]">
               <span id="calNewRatioLabel" class="text-[#D99563] font-medium">New: 0p (0%)</span>
               <span id="calRevRatioLabel" class="text-[#8FC6AF] font-medium">Revision: 0p (0%)</span>
             </div>
@@ -1606,7 +1633,7 @@
 
           <!-- 4-Tier Difficulty Ratio Bar (Problems Calendar Mode) -->
           <div id="calProblemSplitWrap" class="hidden space-y-1 pt-0.5">
-            <div class="flex flex-wrap items-center justify-between gap-x-2 text-[10px]">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 text-[12px]">
               <span id="calProbL1Label" class="text-[#8FC6AF] font-medium">Warm-up: 0</span>
               <span id="calProbL2Label" class="text-[#89AFD6] font-medium">Standard: 0</span>
               <span id="calProbL3Label" class="text-[#D99563] font-medium">Challenging: 0</span>
@@ -1621,13 +1648,13 @@
           </div>
 
           <!-- Lecture Period Summary Bar (Lectures Calendar Mode) -->
-          <div id="calLectureSplitWrap" class="hidden flex items-center justify-between gap-2 text-[11px] bg-[#141210] border border-[#2C2621] rounded-lg px-2.5 py-1.5">
+          <div id="calLectureSplitWrap" class="hidden flex items-center justify-between gap-2 text-[13px] bg-[#141210] border border-[#2C2621] rounded-lg px-2.5 py-1.5">
             <span id="calLecTotalHrsLabel" class="text-[#D9B878] font-medium">Total: 0h 0m (0 sessions)</span>
             <span id="calLecAvgLabel" class="text-[#A89D91]">Avg: 0m / active day</span>
           </div>
 
           <!-- Editorial Period Summary Bar (Editorials Calendar Mode) -->
-          <div id="calEditorialSplitWrap" class="hidden flex items-center justify-between gap-2 text-[11px] bg-[#141210] border border-[#2C2621] rounded-lg px-2.5 py-1.5">
+          <div id="calEditorialSplitWrap" class="hidden flex items-center justify-between gap-2 text-[13px] bg-[#141210] border border-[#2C2621] rounded-lg px-2.5 py-1.5">
             <span id="calEdTotalLabel" class="text-[#D99AA8] font-medium">Total: 0 editorials (0 sessions)</span>
             <span id="calEdAvgLabel" class="text-[#A89D91]">Avg: 0 / active day</span>
           </div>
@@ -1635,7 +1662,7 @@
           <!-- Compact Scrubber Slider -->
           <div id="calSliderWrap" class="space-y-1 pt-0.5">
             <input id="calSlider" type="range" min="0" max="11" value="11" class="folio-slider" aria-label="Slide across time periods" />
-            <div class="flex items-center justify-between text-[10px] text-[#8E8377] font-medium px-0.5">
+            <div class="flex items-center justify-between text-[12px] text-[#8E8377] font-medium px-0.5">
               <span id="calSliderMinLabel">Jan</span>
               <span id="calSliderMidLabel" class="text-[#B8AA9B]">Slide to browse</span>
               <span id="calSliderMaxLabel">Dec</span>
@@ -1655,7 +1682,7 @@
         </div>
 
         <!-- Eye-Friendly Color Intensity Legend -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-[#8E8377]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[13px] text-[#8E8377]">
           <span id="calScaleNote">Intensity scales to your reading volume.</span>
           <div id="calLegendSwatches" class="flex items-center gap-1.5"></div>
         </div>
@@ -1677,57 +1704,35 @@
   <!-- Subtle Action Toast -->
   <div id="statusToast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#2E2722] border border-[#4A3F36] text-[#F3EDE4] px-4 py-2 rounded-full shadow-lg text-xs font-medium whitespace-nowrap"></div>
 
-  <!-- Fixed Bottom Navigation Bar -->
+  <!-- Fixed Bottom Navigation Bar (Clean 4-Tab Layout) -->
   <nav aria-label="Main navigation" class="fixed bottom-0 inset-x-0 z-40 bg-[#191613]/95 backdrop-blur-md border-t border-[#322C26] safe-bottom">
-    <div class="max-w-2xl mx-auto px-1 pt-1.5 flex items-center justify-between gap-0.5 overflow-x-auto no-scrollbar">
-      <button type="button" data-tab="today" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+    <div class="max-w-lg mx-auto px-2 pt-1.5 grid grid-cols-4 gap-1.5">
+      <button type="button" data-tab="__today_hub__" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/>
         </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Today</span>
+        <span class="text-[11.5px] font-semibold mt-0.5 leading-tight">Today</span>
       </button>
 
-      <button type="button" data-tab="problems" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-        </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Problems</span>
-      </button>
-
-      <button type="button" data-tab="lectures" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z"/>
-        </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Lectures</span>
-      </button>
-
-      <button type="button" data-tab="editorials" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5"/>
-        </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Editorials</span>
-      </button>
-
-      <button type="button" data-tab="folders" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <button type="button" data-tab="folders" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/>
         </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Folders</span>
+        <span class="text-[11.5px] font-semibold mt-0.5 leading-tight">Folders</span>
       </button>
 
-      <button type="button" data-tab="history" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <button type="button" data-tab="history" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
         </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">History</span>
+        <span class="text-[11.5px] font-semibold mt-0.5 leading-tight">History</span>
       </button>
 
-      <button type="button" data-tab="calendar" class="bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition">
-        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <button type="button" data-tab="calendar" class="bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"/>
         </svg>
-        <span class="text-[9px] font-semibold mt-0.5 leading-tight">Calendar</span>
+        <span class="text-[11.5px] font-semibold mt-0.5 leading-tight">Calendar</span>
       </button>
     </div>
   </nav>
@@ -1872,7 +1877,9 @@
     let toastTimer = null;
 
     // UI Navigation & Filter State
+    const TODAY_HUB_SUBTABS = ['today', 'problems', 'lectures', 'editorials'];
     let activeTab = 'today';
+    let activeTodaySubTab = 'today';
     let selectedFolderId = 'all';
     let activeShelf = 'active';
     let libraryVisibleLimit = 20;
@@ -1902,6 +1909,8 @@
     const signOutBtn = document.getElementById('signOutBtn');
     const statusToast = document.getElementById('statusToast');
     const bottomNavBtns = document.querySelectorAll('.bottom-nav-btn');
+    const todayHubBar = document.getElementById('todayHubBar');
+    const todaySubtabBtns = document.querySelectorAll('.today-subtab-btn');
     const tabViews = document.querySelectorAll('.tab-view');
 
     // DOM Elements — Today & Form
@@ -2281,18 +2290,44 @@
       }, 2600);
     }
 
-    // Tab Switching
+    // Tab & Unified Today Hub Switching
+    function getSubtabActiveClasses(sub) {
+      if (sub === 'problems') return 'bg-[#273748] text-[#E2EEF9] border border-[#426082] shadow-sm';
+      if (sub === 'lectures') return 'bg-[#453A24] text-[#F2E8D0] border border-[#78643A] shadow-sm';
+      if (sub === 'editorials') return 'bg-[#452B31] text-[#F2E0E4] border border-[#784853] shadow-sm';
+      return 'bg-[#33271F] text-[#E8B186] border border-[#594233] shadow-sm';
+    }
+
     function switchTab(tabName, scrollTop = true) {
-      activeTab = tabName;
+      const targetView = tabName === '__today_hub__' ? activeTodaySubTab : tabName;
+      const isInTodayHub = TODAY_HUB_SUBTABS.includes(targetView);
+
+      activeTab = targetView;
+      if (isInTodayHub) {
+        activeTodaySubTab = targetView;
+      }
+
       tabViews.forEach(view => {
-        view.classList.toggle('hidden', view.id !== `view-${tabName}`);
+        view.classList.toggle('hidden', view.id !== `view-${targetView}`);
       });
+
+      todayHubBar.classList.toggle('hidden', !isInTodayHub);
+
+      todaySubtabBtns.forEach(btn => {
+        const isSubActive = btn.dataset.subtab === activeTodaySubTab;
+        btn.className = isSubActive
+          ? `today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate ${getSubtabActiveClasses(btn.dataset.subtab)}`
+          : 'today-subtab-btn py-2 px-1 rounded-xl text-xs sm:text-sm font-semibold transition text-center truncate text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+      });
+
+      const activeBottomKey = isInTodayHub ? '__today_hub__' : targetView;
       bottomNavBtns.forEach(btn => {
-        const isCurrent = btn.dataset.tab === tabName;
+        const isCurrent = btn.dataset.tab === activeBottomKey;
         btn.className = isCurrent
-          ? 'bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition bg-[#2B241E] text-[#E0A77B]'
-          : 'bottom-nav-btn flex-1 min-w-[49px] flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl transition text-[#8E8377] hover:text-[#D6CFC7]';
+          ? 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition bg-[#2B241E] text-[#E0A77B]'
+          : 'bottom-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition text-[#8E8377] hover:text-[#D6CFC7]';
       });
+
       if (scrollTop) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -2300,6 +2335,10 @@
 
     bottomNavBtns.forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    todaySubtabBtns.forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.subtab, false));
     });
 
     document.querySelectorAll('[data-jump-tab]').forEach(btn => {
@@ -2377,15 +2416,15 @@
     function updateConnectionBadge() {
       const online = navigator.onLine;
       if (!online) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
         syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         syncStatusText.textContent = 'Offline • Local';
       } else if (currentUser) {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         syncStatusText.textContent = 'Cloud Synced';
       } else {
-        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#2E2823] text-[#D6CFC7] border border-[#443C35]';
+        syncStatusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[13px] font-medium bg-[#2E2823] text-[#D6CFC7] border border-[#443C35]';
         syncDot.className = 'w-2 h-2 rounded-full bg-[#A89D91]';
         syncStatusText.textContent = 'Sign in to Sync';
       }
@@ -2710,7 +2749,7 @@
         )
       ].join('');
       return `<select data-assign-folder="true" data-title="${escapeHtml(bookTitleStr)}" aria-label="Move book to folder"
-        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[11px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[125px] truncate">${opts}</select>`;
+        class="rounded-lg border border-[#3E362F] bg-[#292420] px-2 py-1 text-[13px] text-[#D6CFC7] focus:outline-none focus:border-[#965D36] max-w-[125px] truncate">${opts}</select>`;
     }
 
     // Color Picker for New Folder Drawer
@@ -2820,11 +2859,11 @@
       const linked = autoSyncToggle.checked;
       if (linked) {
         syncModeBadge.textContent = 'Linked';
-        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
+        syncModeBadge.className = 'text-[13px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300';
         syncModeHelp.textContent = 'New pages & bookmark sync automatically; revision adds to today\'s total.';
       } else {
         syncModeBadge.textContent = 'Independent';
-        syncModeBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300';
+        syncModeBadge.className = 'text-[13px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300';
         syncModeHelp.textContent = 'Edit progress and page fields independently.';
       }
     }
@@ -3139,17 +3178,17 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <h3 class="font-editorial text-lg font-bold text-[#F3EDE4] leading-snug truncate">${escapeHtml(b.title)}</h3>
-                  ${b.activeCycle >= 2 ? `<span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">Read #${b.activeCycle}</span>` : ''}
+                  ${b.activeCycle >= 2 ? `<span class="shrink-0 text-[12px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">Read #${b.activeCycle}</span>` : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1">
-                  <span class="inline-flex items-center gap-1.5 text-[11px] text-[#A89D91]">
+                  <span class="inline-flex items-center gap-1.5 text-[13px] text-[#A89D91]">
                     <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${folder.color};"></span>
                     ${escapeHtml(folder.name)}
                   </span>
-                  ${b.revisedPages > 0 ? `<span class="text-[10px] text-[#8FC6AF]">&bull; ${b.revisedPages}p rev (${b.revisionPct}%)</span>` : ''}
+                  ${b.revisedPages > 0 ? `<span class="text-[12px] text-[#8FC6AF]">&bull; ${b.revisedPages}p rev (${b.revisionPct}%)</span>` : ''}
                 </div>
               </div>
-              <span class="shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>
+              <span class="shrink-0 text-[13px] font-semibold px-2.5 py-0.5 rounded-full bg-[#2E2823] text-[#E0A77B]">${pct}%</span>
             </div>
 
             <div class="mt-2.5">
@@ -3167,7 +3206,7 @@
             <div class="flex items-center gap-2">
               ${showFolderPicker
                 ? buildInlineFolderSelectHtml(b.title, b.folderId)
-                : `<span class="text-[11px] text-[#A89D91]">${b.todayPages > 0 ? `<strong class="text-[#D99563]">+${b.todayPages}</strong> today` : `Last ${formatDisplayDate(b.lastDate)}`}</span>`
+                : `<span class="text-[13px] text-[#A89D91]">${b.todayPages > 0 ? `<strong class="text-[#D99563]">+${b.todayPages}</strong> today` : `Last ${formatDisplayDate(b.lastDate)}`}</span>`
               }
             </div>
             <div class="flex items-center gap-1.5">
@@ -3185,10 +3224,10 @@
           <!-- Inline Quick Page Updater (with optional Revision Pages box) -->
           <div class="quick-update-panel hidden pt-2 border-t border-dashed border-[#423A32] space-y-2">
             <div class="flex flex-wrap items-center gap-2">
-              <label class="text-[11px] text-[#A89D91]">Page:</label>
+              <label class="text-[13px] text-[#A89D91]">Page:</label>
               <input type="number" min="0" max="${b.totalPages}" value="${b.upToNow}"
                 class="quick-page-input w-20 rounded-lg border border-[#423A32] bg-[#292420] px-2 py-1 text-xs text-[#F3EDE4]" />
-              <label class="text-[11px] text-[#9BCBB6]">Rev:</label>
+              <label class="text-[13px] text-[#9BCBB6]">Rev:</label>
               <input type="number" min="0" value="0" placeholder="0"
                 class="quick-rev-input w-16 rounded-lg border border-[#354E44] bg-[#1D2723] px-2 py-1 text-xs text-[#E4EFE9]" />
               <button type="button" data-action="save-quick-update" data-title="${escapeHtml(b.title)}" data-current="${b.upToNow}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}" data-cycle="${b.activeCycle}"
@@ -3205,16 +3244,16 @@
     function buildCompletedRowHtml(b) {
       const folder = getFolderById(b.folderId);
       const countBadge = b.completions > 1
-        ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">${b.completions}&times; read</span>`
+        ? `<span class="shrink-0 text-[12px] font-semibold px-2 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2] border border-[#3B6253]">${b.completions}&times; read</span>`
         : (b.isRereading
-          ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">1&times; read</span>`
-          : `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Done</span>`);
+          ? `<span class="shrink-0 text-[12px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">1&times; read</span>`
+          : `<span class="shrink-0 text-[12px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">Done</span>`);
 
       const finishedDate = b.lastCompletedDate || b.lastDate;
       const rightActionHtml = b.isRereading
-        ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#274036]/70 text-[#A8D5C2] border border-[#3B6253]/70">Re-reading #${b.activeCycle}</span>`
+        ? `<span class="px-2.5 py-1 rounded-lg text-[13px] font-semibold bg-[#274036]/70 text-[#A8D5C2] border border-[#3B6253]/70">Re-reading #${b.activeCycle}</span>`
         : `<button type="button" data-action="start-reread" data-title="${escapeHtml(b.title)}" data-total="${b.totalPages}" data-folder="${escapeHtml(b.folderId)}"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#274036] hover:bg-[#315447] text-[#C8E6D8] border border-[#3B6253] transition">
+            class="px-2.5 py-1 rounded-lg text-[13px] font-semibold bg-[#274036] hover:bg-[#315447] text-[#C8E6D8] border border-[#3B6253] transition">
             Re-read
           </button>`;
 
@@ -3226,7 +3265,7 @@
               <p class="font-editorial text-base font-bold text-[#F3EDE4] truncate">${escapeHtml(b.title)}</p>
               ${countBadge}
             </div>
-            <p class="text-[11px] text-[#A89D91] mt-0.5 pl-4">
+            <p class="text-[13px] text-[#A89D91] mt-0.5 pl-4">
               ${b.totalPages}p &bull; Finished ${formatDisplayDate(finishedDate)}${b.revisedPages > 0 ? ` &bull; <span class="text-[#8FC6AF]">${b.revisedPages}p rev</span>` : ''}
             </p>
           </div>
@@ -3294,7 +3333,7 @@
               : 'bg-[#181512] border-[#322C26] hover:bg-[#231E1A]'}">
             <div class="flex items-center justify-between gap-1.5">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${t.color};"></span>
-              <span class="text-[11px] font-semibold ${isSel ? 'text-[#E0A77B]' : 'text-[#8E8377]'}">${t.count}</span>
+              <span class="text-[13px] font-semibold ${isSel ? 'text-[#E0A77B]' : 'text-[#8E8377]'}">${t.count}</span>
             </div>
             <p class="text-xs font-semibold text-[#F3EDE4] truncate mt-1.5">${escapeHtml(t.name)}</p>
           </button>
@@ -3520,9 +3559,9 @@
         const folder = getFolderById(getBookFolderId(key, item.categoryId));
 
         const revBadge = br.isFullReread
-          ? `<span class="ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
+          ? `<span class="ml-1.5 text-[12px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
           : (br.revisedPages > 0
-            ? `<span class="block text-[10px] text-[#8FC6AF] font-medium">${br.revisedPages}p rev (${calcPct(br.revisedPages, br.total)}%)</span>`
+            ? `<span class="block text-[12px] text-[#8FC6AF] font-medium">${br.revisedPages}p rev (${calcPct(br.revisedPages, br.total)}%)</span>`
             : '');
 
         return `
@@ -3532,14 +3571,14 @@
               <p class="font-medium text-[#F3EDE4]">
                 ${escapeHtml(item.bookTitle)}${br.isFullReread ? revBadge : ''}
               </p>
-              <span class="inline-flex items-center gap-1 text-[10px] text-[#A89D91]">
+              <span class="inline-flex items-center gap-1 text-[12px] text-[#A89D91]">
                 <span class="w-1.5 h-1.5 rounded-full" style="background-color: ${folder.color};"></span>
                 ${escapeHtml(folder.name)}
               </span>
             </td>
             <td class="py-3 px-3 text-right">
               <span class="font-semibold text-[#D99563]">+${br.total}</span>
-              ${!br.isFullReread ? revBadge : '<span class="block text-[10px] text-[#8FC6AF] font-medium">100% rev</span>'}
+              ${!br.isFullReread ? revBadge : '<span class="block text-[12px] text-[#8FC6AF] font-medium">100% rev</span>'}
             </td>
             <td class="py-3 px-3 text-right font-medium text-[#F3EDE4]">${item.pagesUpToNow}</td>
             <td class="py-3 px-3 text-right text-[#A89D91]">${item.totalPages}</td>
@@ -3560,9 +3599,9 @@
         const folder = getFolderById(getBookFolderId(key, item.categoryId));
 
         const revPill = br.isFullReread
-          ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
+          ? `<span class="text-[12px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">Read #${br.cycle}</span>`
           : (br.revisedPages > 0
-            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">${br.revisedPages}p rev</span>`
+            ? `<span class="text-[12px] font-semibold px-1.5 py-0.5 rounded-full bg-[#274036] text-[#A8D5C2]">${br.revisedPages}p rev</span>`
             : '');
 
         return `
@@ -3573,7 +3612,7 @@
                   <p class="font-semibold text-sm text-[#F3EDE4] truncate">${escapeHtml(item.bookTitle)}</p>
                   ${revPill}
                 </div>
-                <p class="text-[11px] text-[#A89D91] flex items-center gap-1.5 mt-0.5">
+                <p class="text-[13px] text-[#A89D91] flex items-center gap-1.5 mt-0.5">
                   <span>${formatDisplayDate(item.date)}</span>
                   <span>&bull;</span>
                   <span class="w-1.5 h-1.5 rounded-full inline-block" style="background-color: ${folder.color};"></span>
@@ -3788,10 +3827,10 @@
           const isRevMetric = btn.dataset.calMetric !== 'total';
           if (active) {
             btn.className = isRevMetric
-              ? 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#274036] text-[#D2E0D9] border border-[#3B6253]'
-              : 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#2E2823] text-[#E0A77B] border border-[#4A3D33]';
+              ? 'cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#274036] text-[#D2E0D9] border border-[#3B6253]'
+              : 'cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#2E2823] text-[#E0A77B] border border-[#4A3D33]';
           } else {
-            btn.className = 'cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+            btn.className = 'cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
           }
         });
 
@@ -3825,10 +3864,10 @@
           const isHardMetric = btn.dataset.probCalMetric !== 'total';
           if (active) {
             btn.className = isHardMetric
-              ? 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#3F2C3D] text-[#DFCDE0] border border-[#6E4B69]'
-              : 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#273748] text-[#CFE0F2] border border-[#426082]';
+              ? 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#3F2C3D] text-[#DFCDE0] border border-[#6E4B69]'
+              : 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#273748] text-[#CFE0F2] border border-[#426082]';
           } else {
-            btn.className = 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+            btn.className = 'prob-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
           }
         });
 
@@ -3859,9 +3898,9 @@
         lecCalMetricBtns.forEach(btn => {
           const active = btn.dataset.lecCalMetric === lecCalMetric;
           if (active) {
-            btn.className = 'lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#453A24] text-[#F2E8D0] border border-[#78643A]';
+            btn.className = 'lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#453A24] text-[#F2E8D0] border border-[#78643A]';
           } else {
-            btn.className = 'lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+            btn.className = 'lec-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
           }
         });
 
@@ -3887,9 +3926,9 @@
         edCalMetricBtns.forEach(btn => {
           const active = btn.dataset.edCalMetric === edCalMetric;
           if (active) {
-            btn.className = 'ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition bg-[#452B31] text-[#F2E0E4] border border-[#784853]';
+            btn.className = 'ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition bg-[#452B31] text-[#F2E0E4] border border-[#784853]';
           } else {
-            btn.className = 'ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
+            btn.className = 'ed-cal-metric-btn px-2.5 py-1 rounded-lg text-[13px] font-semibold transition text-[#A89D91] hover:text-[#F3EDE4] border border-transparent';
           }
         });
 
@@ -4021,11 +4060,11 @@
       calSliderMaxLabel.textContent = `Dec ${calYear}`;
 
       let cellsHtml = WEEKDAY_SHORT.map(w =>
-        `<div class="text-center text-[10px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
+        `<div class="text-center text-[12px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
       ).join('');
 
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-11 rounded-lg bg-transparent"></div>`;
+        cellsHtml += `<div class="h-12 rounded-lg bg-transparent"></div>`;
       }
 
       const prefix = calMetric === 'total' ? 'heat' : 'rev';
@@ -4063,10 +4102,10 @@
         cellsHtml += `
           <button type="button" data-cal-select="day" data-key="${iso}"
             title="${formatDisplayDate(iso)}: ${tot}p total, ${rev}p revised (${rPct}%)"
-            class="relative ${prefix}-${level} ${ringClass} h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            class="relative ${prefix}-${level} ${ringClass} h-12 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
             ${revDot}
             <span class="text-xs font-semibold">${d}</span>
-            ${subText ? `<span class="text-[9px] mt-0.5 opacity-85">${subText}</span>` : ''}
+            ${subText ? `<span class="text-[10.5px] mt-0.5 opacity-90">${subText}</span>` : ''}
           </button>
         `;
       }
@@ -4141,15 +4180,15 @@
 
         if (calMetric === 'total') {
           level = getHeatLevel(item.total, scaleTotal);
-          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>`;
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">p</span>`;
           secondaryVal = item.revised > 0 ? `${item.revPct}% rev` : (item.activeDays > 0 ? `${item.activeDays}d` : '');
         } else if (calMetric === 'rev-pages') {
           level = getHeatLevel(item.revised, scaleRev);
-          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">p</span>`;
+          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">p</span>`;
           secondaryVal = item.revised > 0 ? `${item.revPct}%` : '';
         } else {
           level = getHeatLevel(item.revPct, 100);
-          primaryVal = `${item.revPct}<span class="font-sans text-[10px] font-normal opacity-80">%</span>`;
+          primaryVal = `${item.revPct}<span class="font-sans text-[12px] font-normal opacity-80">%</span>`;
           secondaryVal = item.revised > 0 ? `${item.revised}p` : '';
         }
 
@@ -4164,7 +4203,7 @@
             class="${prefix}-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[72px]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
-              ${secondaryVal ? `<span class="text-[10px] opacity-80">${secondaryVal}</span>` : ''}
+              ${secondaryVal ? `<span class="text-[12px] opacity-80">${secondaryVal}</span>` : ''}
             </div>
             <p class="font-editorial text-base font-bold mt-1 leading-none">${primaryVal}</p>
           </button>
@@ -4253,17 +4292,17 @@
 
         if (calMetric === 'total') {
           level = getHeatLevel(item.total, scaleTotal);
-          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">p</span>`;
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">p</span>`;
           rightMeta = item.revised > 0 ? `${item.revPct}% rev` : `${item.activeDays}d`;
           pctWidth = item.total > 0 ? Math.max(6, calcPct(item.total, scaleTotal)) : 0;
         } else if (calMetric === 'rev-pages') {
           level = getHeatLevel(item.revised, scaleRev);
-          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">rev</span>`;
+          primaryVal = `${item.revised.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">rev</span>`;
           rightMeta = `${item.revPct}%`;
           pctWidth = item.revised > 0 ? Math.max(6, calcPct(item.revised, scaleRev)) : 0;
         } else {
           level = getHeatLevel(item.revPct, 100);
-          primaryVal = `${item.revPct}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">% rev</span>`;
+          primaryVal = `${item.revPct}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">% rev</span>`;
           rightMeta = `${item.revised.toLocaleString()}p`;
           pctWidth = item.revPct;
         }
@@ -4279,7 +4318,7 @@
             class="${prefix}-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${item.y}</span>
-              <span class="text-[10px] opacity-80">${rightMeta}</span>
+              <span class="text-[12px] opacity-80">${rightMeta}</span>
             </div>
             <p class="font-editorial text-xl font-bold leading-none">${primaryVal}</p>
             <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
@@ -4396,11 +4435,11 @@
               <span class="flex items-center gap-2 font-medium text-[#F3EDE4] min-w-0 truncate">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${r.folder.color};"></span>
                 <span class="truncate">${escapeHtml(r.folder.name)}</span>
-                <span class="text-[11px] text-[#8E8377] shrink-0">(${r.books})</span>
+                <span class="text-[13px] text-[#8E8377] shrink-0">(${r.books})</span>
               </span>
               <span class="shrink-0">
                 <strong class="text-[#D99563]">${r.pages.toLocaleString()}p</strong>
-                ${r.rev > 0 ? `<span class="text-[11px] text-[#8FC6AF] ml-1">(${r.revPct}% rev)</span>` : ''}
+                ${r.rev > 0 ? `<span class="text-[13px] text-[#8FC6AF] ml-1">(${r.revPct}% rev)</span>` : ''}
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
@@ -5291,7 +5330,7 @@
             const isLast = i === path.length - 1;
             const sep = `<span class="text-[#6E6359]">›</span>`;
             if (isLast) {
-              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[10px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
+              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[12px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
             }
             return `${sep}<button type="button" data-crumb-id="${escapeHtml(node.id)}" class="text-[#89AFD6] hover:underline font-medium">${escapeHtml(node.name)}</button>`;
           })
@@ -5303,22 +5342,22 @@
       const currentRollup = computeCategoryRollup(probBrowseParentId);
       const bannerTitle = probBrowseParentId ? `${getSubjectById(probBrowseParentId).name} Total` : 'All Subjects Total';
       const bannerNote = (probBrowseParentId && currentRollup.directTotal > 0 && currentRollup.directTotal < currentRollup.total)
-        ? `<p class="text-[10px] text-[#8E8377]">Includes ${currentRollup.directTotal} logged directly here + ${currentRollup.total - currentRollup.directTotal} in sub-categories.</p>`
+        ? `<p class="text-[12px] text-[#8E8377]">Includes ${currentRollup.directTotal} logged directly here + ${currentRollup.total - currentRollup.directTotal} in sub-categories.</p>`
         : '';
 
       probOverallSummaryCard.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-bold uppercase tracking-wider text-[#E2EEF9]">${escapeHtml(bannerTitle)}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#273748] text-[#CFE0F2]">${currentRollup.total.toLocaleString()} solved</span>
+            <span class="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-[#273748] text-[#CFE0F2]">${currentRollup.total.toLocaleString()} solved</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] text-[#C79BC2] font-medium">${currentRollup.total > 0 ? `${calcPct(currentRollup.hardPlus, currentRollup.total)}% Hard+` : 'No logs yet'}</span>
-            ${probBrowseParentId ? `<button type="button" data-banner-log="${escapeHtml(probBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#273748] hover:bg-[#304760] text-[#E2EEF9] text-[11px] font-semibold transition">+ Log here</button>` : ''}
+            <span class="text-[13px] text-[#C79BC2] font-medium">${currentRollup.total > 0 ? `${calcPct(currentRollup.hardPlus, currentRollup.total)}% Hard+` : 'No logs yet'}</span>
+            ${probBrowseParentId ? `<button type="button" data-banner-log="${escapeHtml(probBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#273748] hover:bg-[#304760] text-[#E2EEF9] text-[13px] font-semibold transition">+ Log here</button>` : ''}
           </div>
         </div>
         ${buildDifficultyStackBarHtml(currentRollup.warmup, currentRollup.standard, currentRollup.challenging, currentRollup.master, currentRollup.total)}
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-0.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[13px] pt-0.5">
           <span class="text-[#8FC6AF]">Warm-up: <strong>${currentRollup.warmup}</strong>${currentRollup.total ? ` (${calcPct(currentRollup.warmup, currentRollup.total)}%)` : ''}</span>
           <span class="text-[#89AFD6]">Standard: <strong>${currentRollup.standard}</strong>${currentRollup.total ? ` (${calcPct(currentRollup.standard, currentRollup.total)}%)` : ''}</span>
           <span class="text-[#D99563]">Challenging: <strong>${currentRollup.challenging}</strong>${currentRollup.total ? ` (${calcPct(currentRollup.challenging, currentRollup.total)}%)` : ''}</span>
@@ -5359,14 +5398,14 @@
         const drillBtnHtml = canGoDeeper
           ? (item.childCount > 0
             ? `<button type="button" data-prob-sub-action="open" data-sub-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#242C36] hover:bg-[#303B4A] border border-[#384657] text-[#CFE0F2] text-[11px] font-semibold transition">
+                class="px-2 py-1 rounded-lg bg-[#242C36] hover:bg-[#303B4A] border border-[#384657] text-[#CFE0F2] text-[13px] font-semibold transition">
                 Sub (${item.childCount}) &rsaquo;
               </button>`
             : `<button type="button" data-prob-sub-action="add-child" data-sub-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[11px] font-medium transition">
+                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[13px] font-medium transition">
                 + Sub
               </button>`)
-          : `<span class="text-[10px] text-[#7D7267] px-1">L4</span>`;
+          : `<span class="text-[12px] text-[#7D7267] px-1">L4</span>`;
 
         return `
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
@@ -5382,7 +5421,7 @@
 
               ${buildDifficultyStackBarHtml(item.warmup, item.standard, item.challenging, item.master, item.total)}
 
-              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-[#A89D91]">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[12px] text-[#A89D91]">
                 <div class="space-x-2">
                   <span class="text-[#8FC6AF]">L1:<strong>${item.warmup}</strong></span>
                   <span class="text-[#89AFD6]">L2:<strong>${item.standard}</strong></span>
@@ -5393,18 +5432,18 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[13px]">
               <span class="text-[#8E8377]">
                 ${item.today > 0 ? `<strong class="text-[#89AFD6]">+${item.today}</strong> today` : (item.lastDate ? `Last ${formatDisplayDate(item.lastDate)}` : 'Ready')}
               </span>
               <div class="flex items-center gap-1.5">
                 ${drillBtnHtml}
                 <button type="button" data-prob-sub-action="rename" data-sub-id="${escapeHtml(item.node.id)}"
-                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[11px] font-medium transition">
+                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[13px] font-medium transition">
                   Rename
                 </button>
                 <button type="button" data-prob-sub-action="prefill" data-sub-id="${escapeHtml(item.node.id)}"
-                  class="px-2.5 py-1 rounded-lg bg-[#273748] hover:bg-[#304760] text-[#E2EEF9] text-[11px] font-semibold transition">
+                  class="px-2.5 py-1 rounded-lg bg-[#273748] hover:bg-[#304760] text-[#E2EEF9] text-[13px] font-semibold transition">
                   + Log
                 </button>
               </div>
@@ -5511,7 +5550,7 @@
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootSub.color};"></span>
                 <span class="font-medium text-[#F3EDE4]">${escapeHtml(pathLabel)}</span>
               </div>
-              ${item.topic ? `<span class="text-[11px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.topic)}</span>` : ''}
+              ${item.topic ? `<span class="text-[13px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.topic)}</span>` : ''}
             </td>
             <td class="py-3 px-3 text-right font-semibold text-[#89AFD6]">+${c.total}</td>
             <td class="py-3 px-3 text-right text-xs text-[#8FC6AF]">${c.warmup || '–'}</td>
@@ -5544,13 +5583,13 @@
                   <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootSub.color};"></span>
                   <span class="truncate">${escapeHtml(pathLabel)}</span>
                 </p>
-                <p class="text-[11px] text-[#A89D91] mt-0.5">
+                <p class="text-[13px] text-[#A89D91] mt-0.5">
                   ${formatDisplayDate(item.date)}${item.topic ? ` &bull; ${escapeHtml(item.topic)}` : ''}
                 </p>
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#273748] text-[#CFE0F2]">+${c.total}</span>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[11px] pt-1.5 border-t border-[#322C26]">
+            <div class="flex items-center justify-between gap-2 text-[13px] pt-1.5 border-t border-[#322C26]">
               <div class="flex flex-wrap gap-1.5">${badges.join('')}</div>
               <button type="button" data-prob-action="edit" data-id="${item.id}" class="font-semibold text-[#89AFD6] underline shrink-0">Edit</button>
             </div>
@@ -5778,11 +5817,11 @@
       calSliderMaxLabel.textContent = `Dec ${calYear}`;
 
       let cellsHtml = WEEKDAY_SHORT.map(w =>
-        `<div class="text-center text-[10px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
+        `<div class="text-center text-[12px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
       ).join('');
 
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-11 rounded-lg bg-transparent"></div>`;
+        cellsHtml += `<div class="h-12 rounded-lg bg-transparent"></div>`;
       }
 
       const prefix = probCalMetric === 'total' ? 'prob' : 'hard';
@@ -5820,10 +5859,10 @@
         cellsHtml += `
           <button type="button" data-cal-select="day" data-key="${iso}"
             title="${formatDisplayDate(iso)}: ${tot} solved, ${hp} Hard+ (${hpPct}%)"
-            class="relative ${prefix}-${level} ${ringClass} h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            class="relative ${prefix}-${level} ${ringClass} h-12 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
             ${hardDot}
             <span class="text-xs font-semibold">${d}</span>
-            ${subText ? `<span class="text-[9px] mt-0.5 opacity-85">${subText}</span>` : ''}
+            ${subText ? `<span class="text-[10.5px] mt-0.5 opacity-90">${subText}</span>` : ''}
           </button>
         `;
       }
@@ -5886,15 +5925,15 @@
         let level = 0, primaryVal = '', secondaryVal = '';
         if (probCalMetric === 'total') {
           level = getHeatLevel(item.total, scaleTotal);
-          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">q</span>`;
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">q</span>`;
           secondaryVal = item.hardPlus > 0 ? `${item.hardPct}% H+` : (item.activeDays > 0 ? `${item.activeDays}d` : '');
         } else if (probCalMetric === 'hard-plus') {
           level = getHeatLevel(item.hardPlus, scaleHard);
-          primaryVal = `${item.hardPlus.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">H+</span>`;
+          primaryVal = `${item.hardPlus.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">H+</span>`;
           secondaryVal = item.hardPlus > 0 ? `${item.hardPct}%` : '';
         } else {
           level = getHeatLevel(item.hardPct, 100);
-          primaryVal = `${item.hardPct}<span class="font-sans text-[10px] font-normal opacity-80">%</span>`;
+          primaryVal = `${item.hardPct}<span class="font-sans text-[12px] font-normal opacity-80">%</span>`;
           secondaryVal = item.hardPlus > 0 ? `${item.hardPlus}q` : '';
         }
 
@@ -5907,7 +5946,7 @@
             class="${prefix}-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[72px]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
-              ${secondaryVal ? `<span class="text-[10px] opacity-80">${secondaryVal}</span>` : ''}
+              ${secondaryVal ? `<span class="text-[12px] opacity-80">${secondaryVal}</span>` : ''}
             </div>
             <p class="font-editorial text-base font-bold mt-1 leading-none">${primaryVal}</p>
           </button>
@@ -5981,17 +6020,17 @@
         let level = 0, primaryVal = '', rightMeta = '', pctWidth = 0;
         if (probCalMetric === 'total') {
           level = getHeatLevel(item.total, scaleTotal);
-          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">solved</span>`;
+          primaryVal = `${item.total.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">solved</span>`;
           rightMeta = item.hardPlus > 0 ? `${item.hardPct}% H+` : `${item.activeDays}d`;
           pctWidth = item.total > 0 ? Math.max(6, calcPct(item.total, scaleTotal)) : 0;
         } else if (probCalMetric === 'hard-plus') {
           level = getHeatLevel(item.hardPlus, scaleHard);
-          primaryVal = `${item.hardPlus.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">Hard+</span>`;
+          primaryVal = `${item.hardPlus.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">Hard+</span>`;
           rightMeta = `${item.hardPct}%`;
           pctWidth = item.hardPlus > 0 ? Math.max(6, calcPct(item.hardPlus, scaleHard)) : 0;
         } else {
           level = getHeatLevel(item.hardPct, 100);
-          primaryVal = `${item.hardPct}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">% H+</span>`;
+          primaryVal = `${item.hardPct}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">% H+</span>`;
           rightMeta = `${item.hardPlus.toLocaleString()}q`;
           pctWidth = item.hardPct;
         }
@@ -6005,7 +6044,7 @@
             class="${prefix}-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${item.y}</span>
-              <span class="text-[10px] opacity-80">${rightMeta}</span>
+              <span class="text-[12px] opacity-80">${rightMeta}</span>
             </div>
             <p class="font-editorial text-xl font-bold leading-none">${primaryVal}</p>
             <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
@@ -6105,7 +6144,7 @@
               </span>
               <span class="shrink-0">
                 <strong class="text-[#89AFD6]">${r.total.toLocaleString()}</strong>
-                ${r.hardPlus > 0 ? `<span class="text-[11px] text-[#C79BC2] ml-1">(${r.hardPct}% Hard+)</span>` : ''}
+                ${r.hardPlus > 0 ? `<span class="text-[13px] text-[#C79BC2] ml-1">(${r.hardPct}% Hard+)</span>` : ''}
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
@@ -6817,7 +6856,7 @@
             const isLast = i === path.length - 1;
             const sep = `<span class="text-[#6E6359]">›</span>`;
             if (isLast) {
-              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[10px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
+              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[12px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
             }
             return `${sep}<button type="button" data-lec-crumb-id="${escapeHtml(node.id)}" class="text-[#D9B878] hover:underline font-medium">${escapeHtml(node.name)}</button>`;
           })
@@ -6830,18 +6869,18 @@
       const avgSession = currentRollup.sessions > 0 ? Math.round(currentRollup.minutes / currentRollup.sessions) : 0;
       const bannerTitle = lecBrowseParentId ? `${getLecCatById(lecBrowseParentId).name} Total` : 'All Lectures Total';
       const bannerNote = (lecBrowseParentId && currentRollup.directMins > 0 && currentRollup.directMins < currentRollup.minutes)
-        ? `<p class="text-[10px] text-[#8E8377]">Includes ${formatMinutesDuration(currentRollup.directMins)} logged directly here + ${formatMinutesDuration(currentRollup.minutes - currentRollup.directMins)} in sub-categories.</p>`
+        ? `<p class="text-[12px] text-[#8E8377]">Includes ${formatMinutesDuration(currentRollup.directMins)} logged directly here + ${formatMinutesDuration(currentRollup.minutes - currentRollup.directMins)} in sub-categories.</p>`
         : '';
 
       lecOverallSummaryCard.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-bold uppercase tracking-wider text-[#F2E8D0]">${escapeHtml(bannerTitle)}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#453A24] text-[#F2E8D0]">${currentRollup.minutes.toLocaleString()}m (${formatMinutesDuration(currentRollup.minutes)})</span>
+            <span class="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-[#453A24] text-[#F2E8D0]">${currentRollup.minutes.toLocaleString()}m (${formatMinutesDuration(currentRollup.minutes)})</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">${currentRollup.sessions} ${currentRollup.sessions === 1 ? 'session' : 'sessions'}${avgSession > 0 ? ` · avg ${avgSession}m` : ''}</span>
-            ${lecBrowseParentId ? `<button type="button" data-lec-banner-log="${escapeHtml(lecBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#453A24] hover:bg-[#5E4E2D] text-[#F2E8D0] text-[11px] font-semibold transition">+ Log here</button>` : ''}
+            <span class="text-[13px] text-[#A89D91]">${currentRollup.sessions} ${currentRollup.sessions === 1 ? 'session' : 'sessions'}${avgSession > 0 ? ` · avg ${avgSession}m` : ''}</span>
+            ${lecBrowseParentId ? `<button type="button" data-lec-banner-log="${escapeHtml(lecBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#453A24] hover:bg-[#5E4E2D] text-[#F2E8D0] text-[13px] font-semibold transition">+ Log here</button>` : ''}
           </div>
         </div>
         ${bannerNote}
@@ -6883,14 +6922,14 @@
         const drillBtnHtml = canGoDeeper
           ? (item.childCount > 0
             ? `<button type="button" data-lec-cat-action="open" data-cat-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-[#E3D7BD] text-[11px] font-semibold transition">
+                class="px-2 py-1 rounded-lg bg-[#2E281C] hover:bg-[#453A24] border border-[#4D412A] text-[#E3D7BD] text-[13px] font-semibold transition">
                 Sub (${item.childCount}) &rsaquo;
               </button>`
             : `<button type="button" data-lec-cat-action="add-child" data-cat-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[11px] font-medium transition">
+                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[13px] font-medium transition">
                 + Sub
               </button>`)
-          : `<span class="text-[10px] text-[#7D7267] px-1">L4</span>`;
+          : `<span class="text-[12px] text-[#7D7267] px-1">L4</span>`;
 
         return `
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
@@ -6908,24 +6947,24 @@
                 <div class="h-full rounded-full opacity-85 transition-all duration-300" style="width: ${barPct}%; background-color: ${item.node.color};"></div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-[#A89D91]">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[12px] text-[#A89D91]">
                 <span><strong class="text-[#F3EDE4]">${item.minutes.toLocaleString()}</strong> mins &bull; ${item.sessions} ${item.sessions === 1 ? 'session' : 'sessions'}</span>
                 <span>${item.minutes > 0 ? `${sharePct}% share` : 'Not started'}</span>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[13px]">
               <span class="text-[#8E8377]">
                 ${item.todayMins > 0 ? `<strong class="text-[#D9B878]">+${item.todayMins}m</strong> today` : (item.lastDate ? `Last ${formatDisplayDate(item.lastDate)}` : 'Ready')}
               </span>
               <div class="flex items-center gap-1.5">
                 ${drillBtnHtml}
                 <button type="button" data-lec-cat-action="rename" data-cat-id="${escapeHtml(item.node.id)}"
-                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[11px] font-medium transition">
+                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[13px] font-medium transition">
                   Rename
                 </button>
                 <button type="button" data-lec-cat-action="prefill" data-cat-id="${escapeHtml(item.node.id)}"
-                  class="px-2.5 py-1 rounded-lg bg-[#453A24] hover:bg-[#5E4E2D] text-[#F2E8D0] text-[11px] font-semibold transition">
+                  class="px-2.5 py-1 rounded-lg bg-[#453A24] hover:bg-[#5E4E2D] text-[#F2E8D0] text-[13px] font-semibold transition">
                   + Log
                 </button>
               </div>
@@ -7027,7 +7066,7 @@
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootCat.color};"></span>
                 <span class="font-medium text-[#F3EDE4]">${escapeHtml(pathLabel)}</span>
               </div>
-              ${item.title ? `<span class="text-[11px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.title)}</span>` : ''}
+              ${item.title ? `<span class="text-[13px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.title)}</span>` : ''}
             </td>
             <td class="py-3 px-3 text-right font-semibold text-[#D9B878]">+${mins}m</td>
             <td class="py-3 px-3 text-right text-xs text-[#C9BDB0]">${formatMinutesDuration(mins)}</td>
@@ -7051,7 +7090,7 @@
                   <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootCat.color};"></span>
                   <span class="truncate">${escapeHtml(pathLabel)}</span>
                 </p>
-                <p class="text-[11px] text-[#A89D91] mt-0.5">
+                <p class="text-[13px] text-[#A89D91] mt-0.5">
                   ${formatDisplayDate(item.date)}${item.title ? ` &bull; ${escapeHtml(item.title)}` : ''}
                 </p>
               </div>
@@ -7249,11 +7288,11 @@
       calSliderMaxLabel.textContent = `Dec ${calYear}`;
 
       let cellsHtml = WEEKDAY_SHORT.map(w =>
-        `<div class="text-center text-[10px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
+        `<div class="text-center text-[12px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
       ).join('');
 
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-11 rounded-lg bg-transparent"></div>`;
+        cellsHtml += `<div class="h-12 rounded-lg bg-transparent"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -7281,9 +7320,9 @@
         cellsHtml += `
           <button type="button" data-cal-select="day" data-key="${iso}"
             title="${formatDisplayDate(iso)}: ${mins}m (${formatMinutesDuration(mins)}), ${sess} sessions"
-            class="lec-${level} ${ringClass} h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            class="lec-${level} ${ringClass} h-12 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
             <span class="text-xs font-semibold">${d}</span>
-            ${subText ? `<span class="text-[9px] mt-0.5 opacity-85">${subText}</span>` : ''}
+            ${subText ? `<span class="text-[10.5px] mt-0.5 opacity-90">${subText}</span>` : ''}
           </button>
         `;
       }
@@ -7341,11 +7380,11 @@
         let level = 0, primaryVal = '', secondaryVal = '';
         if (lecCalMetric === 'minutes') {
           level = getHeatLevel(item.minutes, scaleMins);
-          primaryVal = `${item.minutes.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">m</span>`;
+          primaryVal = `${item.minutes.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">m</span>`;
           secondaryVal = item.minutes >= 60 ? formatMinutesCompact(item.minutes) : (item.activeDays > 0 ? `${item.activeDays}d` : '');
         } else {
           level = getHeatLevel(item.sessions, scaleSess);
-          primaryVal = `${item.sessions}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">ses</span>`;
+          primaryVal = `${item.sessions}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">ses</span>`;
           secondaryVal = item.minutes > 0 ? formatMinutesCompact(item.minutes) : '';
         }
 
@@ -7358,7 +7397,7 @@
             class="lec-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[72px]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
-              ${secondaryVal ? `<span class="text-[10px] opacity-80">${secondaryVal}</span>` : ''}
+              ${secondaryVal ? `<span class="text-[12px] opacity-80">${secondaryVal}</span>` : ''}
             </div>
             <p class="font-editorial text-base font-bold mt-1 leading-none">${primaryVal}</p>
           </button>
@@ -7424,12 +7463,12 @@
         let level = 0, primaryVal = '', rightMeta = '', pctWidth = 0;
         if (lecCalMetric === 'minutes') {
           level = getHeatLevel(item.minutes, scaleMins);
-          primaryVal = `${item.minutes.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">m</span>`;
+          primaryVal = `${item.minutes.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">m</span>`;
           rightMeta = item.minutes > 0 ? formatMinutesCompact(item.minutes) : `${item.activeDays}d`;
           pctWidth = item.minutes > 0 ? Math.max(6, calcPct(item.minutes, scaleMins)) : 0;
         } else {
           level = getHeatLevel(item.sessions, scaleSess);
-          primaryVal = `${item.sessions.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">ses</span>`;
+          primaryVal = `${item.sessions.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">ses</span>`;
           rightMeta = formatMinutesCompact(item.minutes);
           pctWidth = item.sessions > 0 ? Math.max(6, calcPct(item.sessions, scaleSess)) : 0;
         }
@@ -7443,7 +7482,7 @@
             class="lec-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${item.y}</span>
-              <span class="text-[10px] opacity-80">${rightMeta}</span>
+              <span class="text-[12px] opacity-80">${rightMeta}</span>
             </div>
             <p class="font-editorial text-xl font-bold leading-none">${primaryVal}</p>
             <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
@@ -7543,7 +7582,7 @@
               </span>
               <span class="shrink-0">
                 <strong class="text-[#D9B878]">${formatMinutesDuration(r.minutes)}</strong>
-                <span class="text-[11px] text-[#A89D91] ml-1">(${r.minutes.toLocaleString()}m · ${r.sharePct}%)</span>
+                <span class="text-[13px] text-[#A89D91] ml-1">(${r.minutes.toLocaleString()}m · ${r.sharePct}%)</span>
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
@@ -8243,7 +8282,7 @@
             const isLast = i === path.length - 1;
             const sep = `<span class="text-[#6E6359]">›</span>`;
             if (isLast) {
-              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[10px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
+              return `${sep}<span class="font-semibold text-[#F3EDE4]">${escapeHtml(node.name)}</span><span class="text-[12px] text-[#8E8377] ml-0.5">(L${i + 1})</span>`;
             }
             return `${sep}<button type="button" data-ed-crumb-id="${escapeHtml(node.id)}" class="text-[#D99AA8] hover:underline font-medium">${escapeHtml(node.name)}</button>`;
           })
@@ -8255,18 +8294,18 @@
       const currentRollup = computeEdCategoryRollup(edBrowseParentId);
       const bannerTitle = edBrowseParentId ? `${getEdCatById(edBrowseParentId).name} Total` : 'All Editorials Total';
       const bannerNote = (edBrowseParentId && currentRollup.directCount > 0 && currentRollup.directCount < currentRollup.count)
-        ? `<p class="text-[10px] text-[#8E8377]">Includes ${currentRollup.directCount} logged directly here + ${currentRollup.count - currentRollup.directCount} in sub-categories.</p>`
+        ? `<p class="text-[12px] text-[#8E8377]">Includes ${currentRollup.directCount} logged directly here + ${currentRollup.count - currentRollup.directCount} in sub-categories.</p>`
         : '';
 
       edOverallSummaryCard.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xs font-bold uppercase tracking-wider text-[#F2E0E4]">${escapeHtml(bannerTitle)}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#452B31] text-[#F2E0E4]">${currentRollup.count.toLocaleString()} read</span>
+            <span class="text-[13px] font-semibold px-2 py-0.5 rounded-full bg-[#452B31] text-[#F2E0E4]">${currentRollup.count.toLocaleString()} read</span>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] text-[#A89D91]">${currentRollup.sessions} ${currentRollup.sessions === 1 ? 'session' : 'sessions'}</span>
-            ${edBrowseParentId ? `<button type="button" data-ed-banner-log="${escapeHtml(edBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#452B31] hover:bg-[#5E3841] text-[#F2E0E4] text-[11px] font-semibold transition">+ Log here</button>` : ''}
+            <span class="text-[13px] text-[#A89D91]">${currentRollup.sessions} ${currentRollup.sessions === 1 ? 'session' : 'sessions'}</span>
+            ${edBrowseParentId ? `<button type="button" data-ed-banner-log="${escapeHtml(edBrowseParentId)}" class="px-2.5 py-1 rounded-lg bg-[#452B31] hover:bg-[#5E3841] text-[#F2E0E4] text-[13px] font-semibold transition">+ Log here</button>` : ''}
           </div>
         </div>
         ${bannerNote}
@@ -8308,14 +8347,14 @@
         const drillBtnHtml = canGoDeeper
           ? (item.childCount > 0
             ? `<button type="button" data-ed-cat-action="open" data-cat-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-[#E5CDD2] text-[11px] font-semibold transition">
+                class="px-2 py-1 rounded-lg bg-[#2E2023] hover:bg-[#452B31] border border-[#4D3339] text-[#E5CDD2] text-[13px] font-semibold transition">
                 Sub (${item.childCount}) &rsaquo;
               </button>`
             : `<button type="button" data-ed-cat-action="add-child" data-cat-id="${escapeHtml(item.node.id)}"
-                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[11px] font-medium transition">
+                class="px-2 py-1 rounded-lg bg-[#23201D] hover:bg-[#322C26] border border-[#3B332C] text-[#C9BDB0] text-[13px] font-medium transition">
                 + Sub
               </button>`)
-          : `<span class="text-[10px] text-[#7D7267] px-1">L4</span>`;
+          : `<span class="text-[12px] text-[#7D7267] px-1">L4</span>`;
 
         return `
           <div class="bg-[#181512] border border-[#322C26] rounded-xl p-3.5 space-y-2.5 flex flex-col justify-between">
@@ -8333,24 +8372,24 @@
                 <div class="h-full rounded-full opacity-85 transition-all duration-300" style="width: ${barPct}%; background-color: ${item.node.color};"></div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-[#A89D91]">
+              <div class="flex flex-wrap items-center justify-between gap-1 text-[12px] text-[#A89D91]">
                 <span><strong class="text-[#F3EDE4]">${item.count.toLocaleString()}</strong> ${item.count === 1 ? 'editorial' : 'editorials'} &bull; ${item.sessions} ${item.sessions === 1 ? 'session' : 'sessions'}</span>
                 <span>${item.count > 0 ? `${sharePct}% share` : 'Not started'}</span>
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[11px]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#2C2621] text-[13px]">
               <span class="text-[#8E8377]">
                 ${item.todayCount > 0 ? `<strong class="text-[#D99AA8]">+${item.todayCount}</strong> today` : (item.lastDate ? `Last ${formatDisplayDate(item.lastDate)}` : 'Ready')}
               </span>
               <div class="flex items-center gap-1.5">
                 ${drillBtnHtml}
                 <button type="button" data-ed-cat-action="rename" data-cat-id="${escapeHtml(item.node.id)}"
-                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[11px] font-medium transition">
+                  class="px-2 py-1 rounded-lg bg-[#292420] hover:bg-[#38312B] text-[#B8ADA0] text-[13px] font-medium transition">
                   Rename
                 </button>
                 <button type="button" data-ed-cat-action="prefill" data-cat-id="${escapeHtml(item.node.id)}"
-                  class="px-2.5 py-1 rounded-lg bg-[#452B31] hover:bg-[#5E3841] text-[#F2E0E4] text-[11px] font-semibold transition">
+                  class="px-2.5 py-1 rounded-lg bg-[#452B31] hover:bg-[#5E3841] text-[#F2E0E4] text-[13px] font-semibold transition">
                   + Log
                 </button>
               </div>
@@ -8453,7 +8492,7 @@
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootCat.color};"></span>
                 <span class="font-medium text-[#F3EDE4]">${escapeHtml(pathLabel)}</span>
               </div>
-              ${item.note ? `<span class="text-[11px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.note)}</span>` : ''}
+              ${item.note ? `<span class="text-[13px] text-[#A89D91] pl-3.5 block">${escapeHtml(item.note)}</span>` : ''}
             </td>
             <td class="py-3 px-3 text-xs text-[#C9BDB0]">${item.source ? escapeHtml(item.source) : '–'}</td>
             <td class="py-3 px-3 text-right font-semibold text-[#D99AA8]">+${cnt}</td>
@@ -8478,8 +8517,8 @@
                   <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${rootCat.color};"></span>
                   <span class="truncate">${escapeHtml(pathLabel)}</span>
                 </p>
-                <p class="text-[11px] text-[#A89D91] mt-0.5">${escapeHtml(subMeta)}</p>
-                ${item.note ? `<p class="text-[11px] text-[#C9BDB0] mt-0.5">${escapeHtml(item.note)}</p>` : ''}
+                <p class="text-[13px] text-[#A89D91] mt-0.5">${escapeHtml(subMeta)}</p>
+                ${item.note ? `<p class="text-[13px] text-[#C9BDB0] mt-0.5">${escapeHtml(item.note)}</p>` : ''}
               </div>
               <span class="shrink-0 px-2 py-0.5 rounded-full text-xs font-semibold bg-[#452B31] text-[#F2E0E4]">+${cnt}</span>
             </div>
@@ -8676,11 +8715,11 @@
       calSliderMaxLabel.textContent = `Dec ${calYear}`;
 
       let cellsHtml = WEEKDAY_SHORT.map(w =>
-        `<div class="text-center text-[10px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
+        `<div class="text-center text-[12px] font-semibold uppercase tracking-wider text-[#8E8377] pb-1">${w}</div>`
       ).join('');
 
       for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="h-11 rounded-lg bg-transparent"></div>`;
+        cellsHtml += `<div class="h-12 rounded-lg bg-transparent"></div>`;
       }
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -8708,9 +8747,9 @@
         cellsHtml += `
           <button type="button" data-cal-select="day" data-key="${iso}"
             title="${formatDisplayDate(iso)}: ${cnt} editorials, ${sess} sessions"
-            class="ed-${level} ${ringClass} h-11 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
+            class="ed-${level} ${ringClass} h-12 rounded-lg border flex flex-col items-center justify-center leading-none transition hover:brightness-110 focus:outline-none">
             <span class="text-xs font-semibold">${d}</span>
-            ${subText ? `<span class="text-[9px] mt-0.5 opacity-85">${subText}</span>` : ''}
+            ${subText ? `<span class="text-[10.5px] mt-0.5 opacity-90">${subText}</span>` : ''}
           </button>
         `;
       }
@@ -8768,11 +8807,11 @@
         let level = 0, primaryVal = '', secondaryVal = '';
         if (edCalMetric === 'count') {
           level = getHeatLevel(item.count, scaleCnt);
-          primaryVal = `${item.count.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">ed</span>`;
+          primaryVal = `${item.count.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">ed</span>`;
           secondaryVal = item.activeDays > 0 ? `${item.activeDays}d` : '';
         } else {
           level = getHeatLevel(item.sessions, scaleSess);
-          primaryVal = `${item.sessions}<span class="font-sans text-[10px] font-normal opacity-80 ml-0.5">ses</span>`;
+          primaryVal = `${item.sessions}<span class="font-sans text-[12px] font-normal opacity-80 ml-0.5">ses</span>`;
           secondaryVal = item.count > 0 ? `${item.count}e` : '';
         }
 
@@ -8785,7 +8824,7 @@
             class="ed-${level} ${ringClass} rounded-xl border p-2.5 text-left transition hover:brightness-110 focus:outline-none flex flex-col justify-between min-h-[72px]">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${MONTH_SHORT[item.m]}</span>
-              ${secondaryVal ? `<span class="text-[10px] opacity-80">${secondaryVal}</span>` : ''}
+              ${secondaryVal ? `<span class="text-[12px] opacity-80">${secondaryVal}</span>` : ''}
             </div>
             <p class="font-editorial text-base font-bold mt-1 leading-none">${primaryVal}</p>
           </button>
@@ -8851,12 +8890,12 @@
         let level = 0, primaryVal = '', rightMeta = '', pctWidth = 0;
         if (edCalMetric === 'count') {
           level = getHeatLevel(item.count, scaleCnt);
-          primaryVal = `${item.count.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">read</span>`;
+          primaryVal = `${item.count.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">read</span>`;
           rightMeta = `${item.activeDays}d`;
           pctWidth = item.count > 0 ? Math.max(6, calcPct(item.count, scaleCnt)) : 0;
         } else {
           level = getHeatLevel(item.sessions, scaleSess);
-          primaryVal = `${item.sessions.toLocaleString()}<span class="font-sans text-[10px] font-normal opacity-80 ml-1">ses</span>`;
+          primaryVal = `${item.sessions.toLocaleString()}<span class="font-sans text-[12px] font-normal opacity-80 ml-1">ses</span>`;
           rightMeta = `${item.count}e`;
           pctWidth = item.sessions > 0 ? Math.max(6, calcPct(item.sessions, scaleSess)) : 0;
         }
@@ -8870,7 +8909,7 @@
             class="ed-${level} ${ringClass} rounded-xl border p-3 text-left transition hover:brightness-110 focus:outline-none space-y-2">
             <div class="flex items-center justify-between gap-1">
               <span class="text-xs font-bold">${item.y}</span>
-              <span class="text-[10px] opacity-80">${rightMeta}</span>
+              <span class="text-[12px] opacity-80">${rightMeta}</span>
             </div>
             <p class="font-editorial text-xl font-bold leading-none">${primaryVal}</p>
             <div class="w-full h-1.5 rounded-full bg-black/25 overflow-hidden">
@@ -8970,7 +9009,7 @@
               </span>
               <span class="shrink-0">
                 <strong class="text-[#D99AA8]">${r.count.toLocaleString()}</strong>
-                <span class="text-[11px] text-[#A89D91] ml-1">(${r.sharePct}%)</span>
+                <span class="text-[13px] text-[#A89D91] ml-1">(${r.sharePct}%)</span>
               </span>
             </div>
             <div class="w-full h-2 rounded-full bg-[#292420] overflow-hidden">
